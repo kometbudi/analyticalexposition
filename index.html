@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EXPO QUEST – Analytical Exposition Adventure | Grade XII Advanced English</title>
+<style>
+:root{
+  --nc:#39ff14;--nc2:#00fff7;--np:#ff2d78;--ny:#ffe600;--no:#ff6a00;
+  --bg:#07091a;--panel:rgba(8,15,40,0.88);--gold:#ffd700;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#fff;overflow:hidden;height:100dvh;width:100vw;user-select:none;}
+#gameCanvas{touch-action:none;}
+.screen{position:absolute;inset:0;display:none;overflow:hidden;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── COVER ── */
+#cover{background:radial-gradient(ellipse at 60% 40%,#0d2060,#040410);align-items:center;justify-content:center;text-align:center;}
+.stars{position:absolute;inset:0;pointer-events:none;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite alternate;}
+@keyframes tw{0%{opacity:.15}100%{opacity:1}}
+.logo{font-size:clamp(2.2rem,7vw,5rem);font-weight:900;background:linear-gradient(135deg,var(--nc2),var(--nc),var(--ny));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px #00fff760);animation:glow 2s ease-in-out infinite alternate;}
+@keyframes glow{from{filter:drop-shadow(0 0 12px #00fff750)}to{filter:drop-shadow(0 0 32px #39ff1470)}}
+.sub{font-size:clamp(.9rem,2.5vw,1.3rem);color:#90c8e0;margin:.5rem 0 .2rem;letter-spacing:.1em;}
+.grade{font-size:clamp(.7rem,2vw,.95rem);color:var(--ny);opacity:.8;letter-spacing:.18em;}
+.worm-row{display:flex;gap:.8rem;justify-content:center;margin:1.2rem 0 .8rem;font-size:2.8rem;animation:float 3s ease-in-out infinite alternate;}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.ni{background:rgba(0,200,255,.1);border:2px solid rgba(0,200,255,.4);border-radius:12px;padding:.65rem 1.3rem;color:#fff;font-size:1rem;text-align:center;outline:none;width:240px;}
+.ni:focus{border-color:var(--nc2);box-shadow:0 0 16px var(--nc2);}
+.btn-go{background:linear-gradient(135deg,var(--nc),#00c890);border:none;padding:.9rem 2.2rem;border-radius:50px;font-size:1rem;font-weight:700;color:#041a06;cursor:pointer;margin-top:.5rem;box-shadow:0 0 20px #39ff1450;transition:transform .2s,box-shadow .2s;}
+.btn-go:hover{transform:scale(1.06);box-shadow:0 0 34px #39ff1490;}
+.cp-note{margin-top:1rem;font-size:.7rem;color:#405568;letter-spacing:.06em;max-width:320px;}
+
+/* ── MAIN MENU ── */
+#mainMenu{background:radial-gradient(ellipse at 30% 30%,#060d2a,#040411);overflow-y:auto;}
+.mh{text-align:center;padding:1.3rem 1rem .4rem;}
+.mh h1{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:900;background:linear-gradient(90deg,var(--nc2),var(--nc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.mh p{color:#7090a8;font-size:.82rem;margin-top:.2rem;}
+.pbadge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,255,247,.08);border:1px solid rgba(0,255,247,.3);border-radius:18px;padding:.25rem .8rem;font-size:.82rem;color:var(--nc2);margin-top:.4rem;}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;padding:.8rem 1rem 1.5rem;max-width:680px;margin:0 auto;width:100%;}
+.mc{background:var(--panel);border-radius:16px;padding:1.2rem .9rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;cursor:pointer;border:2px solid transparent;transition:transform .2s,box-shadow .2s,border-color .2s;text-align:center;position:relative;overflow:hidden;}
+.mc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.03));}
+.mc:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 6px 24px var(--cg);}
+.mc .ci{font-size:2.2rem;line-height:1;}
+.mc h3{font-size:.88rem;font-weight:700;color:#d8eeff;}
+.mc p{font-size:.7rem;color:#6a8aa0;line-height:1.4;}
+.m1{--cg:#00fff740;border-color:#00fff720;}.m1:hover{border-color:var(--nc2);}
+.m2{--cg:#39ff1440;border-color:#39ff1420;}.m2:hover{border-color:var(--nc);}
+.m3{--cg:#ff2d7840;border-color:#ff2d7820;}.m3:hover{border-color:var(--np);}
+.m4{--cg:#ffe60040;border-color:#ffe60020;}.m4:hover{border-color:var(--ny);}
+.m5{--cg:#ff6a0040;border-color:#ff6a0020;}.m5:hover{border-color:var(--no);}
+.m6{--cg:#a000ff40;border-color:#a000ff20;}.m6:hover{border-color:#c060ff;}
+.sbar{background:rgba(0,0,0,.4);border-top:1px solid #1a2a44;padding:.4rem 1rem;display:flex;justify-content:space-around;font-size:.75rem;color:#60809a;}
+.sbar span{color:var(--ny);}
+
+/* ── SHARED CONTENT ── */
+.cs{background:#060d20;overflow-y:auto;}
+.tb{display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;background:rgba(0,0,0,.5);border-bottom:1px solid #192840;position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);}
+.bb{background:rgba(0,130,180,.18);border:1px solid #0090c0;color:var(--nc2);border-radius:9px;padding:.4rem .8rem;cursor:pointer;font-size:.82rem;}
+.bb:hover{background:rgba(0,130,180,.35);}
+.tb h2{font-size:.95rem;font-weight:700;color:#d8eeff;flex:1;}
+.cb{padding:.9rem 1.1rem 2rem;max-width:780px;margin:0 auto;width:100%;}
+.tr{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;}
+.t{background:rgba(0,90,130,.18);border:1px solid #193658;color:#7090a8;border-radius:18px;padding:.35rem .8rem;font-size:.77rem;cursor:pointer;transition:all .2s;}
+.t.a{background:var(--nc2);color:#040d18;font-weight:700;border-color:var(--nc2);}
+.tc{display:none;} .tc.a{display:block;}
+.cm{background:rgba(0,18,48,.6);border:1px solid #193670;border-radius:14px;padding:1.1rem;margin-bottom:.9rem;}
+.cm h3{color:var(--nc2);font-size:.95rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem;}
+.cm p,.cm li{color:#a8c0d8;font-size:.85rem;line-height:1.6;}
+.cm ul,.cm ol{padding-left:1.1rem;}
+.cm li{margin-bottom:.25rem;}
+.hb{background:linear-gradient(135deg,rgba(0,200,255,.09),rgba(57,255,20,.06));border-left:4px solid var(--nc2);border-radius:7px;padding:.7rem .9rem;margin:.6rem 0;}
+.ex{background:rgba(255,255,255,.035);border:1px dashed #244870;border-radius:9px;padding:.7rem .9rem;margin:.4rem 0;font-style:italic;color:#90c8e8;font-size:.83rem;}
+.brow{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0;}
+.bdg{background:rgba(57,255,20,.12);border:1px solid #39ff1440;color:var(--nc);border-radius:18px;padding:.2rem .6rem;font-size:.72rem;}
+.tbl{overflow-x:auto;margin:.4rem 0;}
+table{width:100%;border-collapse:collapse;font-size:.8rem;}
+th{background:rgba(0,130,180,.25);color:var(--nc2);padding:.45rem;text-align:left;border:1px solid #193658;}
+td{padding:.4rem .45rem;border:1px solid #193658;color:#a8c0d8;vertical-align:top;}
+tr:nth-child(even) td{background:rgba(0,40,90,.12);}
+
+/* ── GAME SCREEN ── */
+#gameScreen{background:#040610;flex-direction:column;}
+#gameCanvas{display:block;touch-action:none;}
+.gbar{display:flex;align-items:center;padding:.35rem .7rem;background:#050813;border-top:1px solid #182840;gap:.5rem;flex-shrink:0;}
+.ginfo{display:flex;gap:.8rem;font-size:.73rem;color:#6080a0;flex:1;flex-wrap:wrap;}
+.ginfo b{color:#d8eeff;}
+.joystick-wrap{position:relative;flex-shrink:0;}
+#joystickBase{width:90px;height:90px;border-radius:50%;background:rgba(0,150,200,.12);border:2px solid rgba(0,150,200,.3);position:relative;touch-action:none;cursor:pointer;}
+#joystickKnob{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(0,220,255,.9),rgba(0,100,180,.7));border:2px solid rgba(0,255,247,.5);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(0,200,255,.5);pointer-events:none;}
+.boost-btn{background:linear-gradient(135deg,var(--ny),var(--no));border:none;border-radius:10px;padding:.4rem .7rem;font-size:.72rem;font-weight:700;color:#1a0800;cursor:pointer;flex-shrink:0;}
+.boost-btn:active{transform:scale(.95);}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:999;padding:1rem;backdrop-filter:blur(5px);}
+.mb{background:linear-gradient(160deg,#0b1a3a,#060d22);border:2px solid var(--nc2);border-radius:20px;padding:1.3rem;max-width:480px;width:100%;box-shadow:0 0 40px #00fff730;}
+.mb .ql{font-size:.72rem;color:var(--nc2);margin-bottom:.5rem;letter-spacing:.08em;}
+.mb h3{font-size:.93rem;color:#e0f0ff;line-height:1.55;margin-bottom:.8rem;}
+.qo{display:flex;flex-direction:column;gap:.45rem;}
+.qob{background:rgba(0,80,130,.22);border:1px solid #1a4a70;border-radius:11px;padding:.65rem .9rem;cursor:pointer;color:#b0c8e0;font-size:.85rem;transition:all .18s;text-align:left;}
+.qob:hover{background:rgba(0,180,255,.2);border-color:var(--nc2);}
+.qob.ok{background:rgba(57,255,20,.22);border-color:var(--nc);color:var(--nc);}
+.qob.no{background:rgba(255,45,120,.18);border-color:var(--np);color:var(--np);}
+.fb{text-align:center;font-size:1.05rem;font-weight:700;margin-top:.6rem;min-height:1.4rem;}
+.fb.ok{color:var(--nc);}
+.fb.no{color:var(--np);}
+.contbtn{display:none;width:100%;margin-top:.8rem;background:linear-gradient(135deg,var(--nc2),#0070b0);border:none;border-radius:11px;padding:.65rem;color:#040d18;font-weight:700;font-size:.9rem;cursor:pointer;}
+
+/* ── QUIZ ── */
+#quizScreen{background:#060d20;overflow:hidden;flex-direction:column;}
+.qprog{height:7px;background:#192840;border-radius:4px;margin:.4rem .9rem;}
+.qprogf{height:100%;background:linear-gradient(90deg,var(--nc2),var(--nc));border-radius:4px;transition:width .4s;}
+.qqc{background:rgba(0,18,48,.68);border:1px solid #193668;border-radius:16px;margin:.4rem .9rem;padding:1.1rem;}
+.qqc h3{color:#d8eeff;font-size:.92rem;line-height:1.55;margin-bottom:.9rem;}
+.qtb{display:inline-block;background:rgba(0,200,255,.12);border:1px solid rgba(0,200,255,.3);color:var(--nc2);border-radius:10px;padding:.18rem .55rem;font-size:.68rem;margin-bottom:.4rem;}
+.qo2{display:flex;flex-direction:column;gap:.45rem;}
+.qob2{background:rgba(0,40,80,.28);border:2px solid #193658;border-radius:11px;padding:.7rem .9rem;cursor:pointer;color:#a8c0d8;font-size:.84rem;transition:all .18s;text-align:left;}
+.qob2:hover:not(.lk){background:rgba(0,140,220,.18);border-color:#0090d0;}
+.qob2.sel{border-color:var(--nc2);background:rgba(0,200,255,.12);}
+.qob2.cok{border-color:var(--nc);background:rgba(57,255,20,.12);color:var(--nc);}
+.qob2.cno{border-color:var(--np);background:rgba(255,45,120,.1);color:var(--np);}
+.qob2.lk{pointer-events:none;}
+.qnav{display:flex;gap:.7rem;padding:.5rem .9rem 1rem;justify-content:center;}
+.bq{background:linear-gradient(135deg,#004a96,#0068c0);border:none;border-radius:11px;padding:.65rem 1.3rem;color:#fff;font-size:.87rem;font-weight:600;cursor:pointer;}
+.bq:disabled{opacity:.4;cursor:default;}
+.ma{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.7rem;}
+.mi{background:rgba(0,40,80,.32);border:2px solid #193658;border-radius:9px;padding:.55rem .7rem;cursor:pointer;font-size:.8rem;color:#a8c0d8;transition:all .18s;text-align:center;}
+.mi.sel{border-color:var(--ny);background:rgba(255,230,0,.08);color:var(--ny);}
+.mi.mok{border-color:var(--nc);background:rgba(57,255,20,.08);color:var(--nc);pointer-events:none;}
+.mi.mno{border-color:var(--np);animation:sh .3s;}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sc{display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;text-align:center;}
+.scc{width:110px;height:110px;border-radius:50%;border:4px solid var(--nc2);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1.2rem auto;background:rgba(0,200,255,.06);}
+.scn{font-size:2rem;font-weight:900;color:var(--ny);}
+.scl{font-size:.68rem;color:#6080a0;}
+
+/* ── REFLECTION ── */
+#reflectionScreen{background:#060d20;overflow:hidden;flex-direction:column;}
+.ree{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:.8rem 0;}
+.eb{font-size:1.9rem;background:rgba(255,255,255,.04);border:2px solid #193658;border-radius:11px;padding:.35rem .5rem;cursor:pointer;transition:all .18s;}
+.eb:hover,.eb.sel{border-color:var(--ny);background:rgba(255,230,0,.1);transform:scale(1.12);}
+.rta{width:100%;background:rgba(0,18,48,.55);border:1px solid #193668;border-radius:11px;color:#b8d8f0;padding:.75rem;font-size:.85rem;resize:vertical;min-height:72px;outline:none;font-family:inherit;}
+.rta:focus{border-color:var(--nc2);}
+.rsb{width:100%;background:linear-gradient(135deg,var(--nc2),var(--nc));border:none;border-radius:13px;padding:.85rem;color:#040d18;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:.9rem;}
+
+/* ── CLOSING ── */
+#closingScreen{background:radial-gradient(ellipse at 50% 30%,#091840,#040410);overflow:hidden;flex-direction:column;}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.ic{background:rgba(0,18,56,.68);border-radius:13px;padding:.85rem;border:1px solid #193668;text-align:center;}
+.ic .ii{font-size:1.7rem;margin-bottom:.25rem;}
+.ic h4{font-size:.77rem;color:var(--nc2);margin-bottom:.25rem;}
+.ic p{font-size:.7rem;color:#607888;line-height:1.4;}
+.cert{background:linear-gradient(135deg,#0b1a3a,#0a1228);border:3px solid var(--gold);border-radius:20px;padding:1.4rem;text-align:center;max-width:400px;width:90%;margin:.9rem auto;}
+.ct{font-size:.75rem;letter-spacing:.22em;color:#90a8c0;text-transform:uppercase;}
+.cn{font-size:clamp(1.2rem,4vw,1.9rem);font-weight:900;color:var(--gold);margin:.4rem 0;}
+.cs2{font-size:1.3rem;color:var(--nc);font-weight:700;}
+.dbs{display:flex;gap:.6rem;justify-content:center;margin-top:.7rem;flex-wrap:wrap;}
+.db{background:linear-gradient(135deg,#003d80,#0058b0);border:none;border-radius:9px;padding:.5rem 1rem;color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;}
+.pab{background:linear-gradient(135deg,var(--nc),#00c070);border:none;border-radius:13px;padding:.75rem 1.8rem;color:#040d10;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#040812;}
+::-webkit-scrollbar-thumb{background:#193658;border-radius:3px;}
+
+@media(max-width:420px){
+  .mgrid{gap:.6rem;padding:.6rem;}
+  .mc{padding:.9rem .6rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══ -->
+<div id="cover" class="screen active">
+  <div class="stars" id="stars"></div>
+  <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;">
+    <div style="font-size:.7rem;letter-spacing:.28em;color:#506070;margin-bottom:.4rem;">MEDIA PEMBELAJARAN INTERAKTIF</div>
+    <div class="logo">EXPO QUEST</div>
+    <div class="sub">Analytical Exposition Adventure</div>
+    <div class="grade">GRADE XII · ADVANCED ENGLISH · KURIKULUM MERDEKA 2025</div>
+    <div class="worm-row">🐛🐛🐛🐛🐛</div>
+    <div style="background:rgba(0,200,255,.07);border:1px solid rgba(0,200,255,.25);border-radius:14px;padding:.7rem 1.2rem;margin:.4rem 0 .9rem;font-size:.73rem;color:#5080a0;text-align:center;max-width:320px;">SK BSKAP No.046/H/KR/2025 · Fase F<br>Bahasa Inggris Tingkat Lanjut</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.7rem;">
+      <label style="color:var(--nc2);font-size:.88rem;letter-spacing:.08em;">Enter Your Name</label>
+      <input type="text" class="ni" id="playerName" placeholder="Your Name Here" maxlength="30" autocomplete="off">
+      <button class="btn-go" onclick="startApp()">▶ START LEARNING</button>
+    </div>
+    <div class="cp-note">🏆 Learn · Play · Master Analytical Exposition</div>
+  </div>
+</div>
+
+<!-- ══ MAIN MENU ══ -->
+<div id="mainMenu" class="screen">
+  <div class="mh">
+    <h1>📚 EXPO QUEST</h1>
+    <p>Analytical Exposition Interactive Learning</p>
+    <div class="pbadge">👤 <span id="mpn">Student</span></div>
+  </div>
+  <div class="mgrid">
+    <div class="mc m1" onclick="showS('cpScreen')"><div class="ci">🎯</div><h3>Learning Objectives</h3><p>Capaian Pembelajaran Fase F — SK BSKAP 046/2025</p></div>
+    <div class="mc m2" onclick="showS('lessonScreen')"><div class="ci">📖</div><h3>Lesson Material</h3><p>Complete Analytical Exposition guide with examples</p></div>
+    <div class="mc m3" onclick="showS('gameScreen');initGame()"><div class="ci">🐛</div><h3>Worm Quest</h3><p>Slither, eat, grow & answer challenges!</p></div>
+    <div class="mc m4" onclick="showS('quizScreen');initQuiz()"><div class="ci">❓</div><h3>Interactive Quiz</h3><p>MC, True/False & Matching challenges</p></div>
+    <div class="mc m5" onclick="showS('reflectionScreen')"><div class="ci">💭</div><h3>Reflection</h3><p>3-2-1 reflection + emotion check-in</p></div>
+    <div class="mc m6" onclick="showS('closingScreen');buildCert()"><div class="ci">🏆</div><h3>Closing</h3><p>Summary infographic + digital certificate</p></div>
+  </div>
+  <div class="sbar">
+    <div>Quiz: <span id="sbQ">—</span></div>
+    <div>Game Best: <span id="sbG">—</span></div>
+    <div>Reflection: <span id="sbR">—</span></div>
+  </div>
+</div>
+
+<!-- ══ LEARNING OBJECTIVES ══ -->
+<div id="cpScreen" class="screen cs">
+  <div class="tb"><button class="bb" onclick="showS('mainMenu')">◀ Menu</button><h2>🎯 Learning Objectives (CP)</h2></div>
+  <div class="cb">
+    <div class="cm"><h3>📋 Dasar Hukum</h3>
+      <p><strong style="color:var(--ny)">Keputusan Kepala BSKAP Nomor 046/H/KR/2025</strong> tentang Capaian Pembelajaran Kurikulum Merdeka.</p>
+      <div class="hb"><strong>Mata Pelajaran:</strong> Bahasa Inggris Tingkat Lanjut · Fase F (Kelas XI–XII)<br>
+        <strong>Referensi:</strong> <a href="https://guru.kemendikdasmen.go.id/kurikulum/referensi-penerapan/capaian-pembelajaran/sd-sma/bahasa-inggris-tingkat-lanjut/fase-f/" target="_blank" style="color:var(--nc2)">guru.kemendikdasmen.go.id — Fase F</a></div>
+    </div>
+    <div class="cm"><h3>👂 Listening</h3><p>Students comprehend main ideas of complex listened texts on concrete and abstract topics in <em>Narrative, Exposition and Discussion</em> text types.</p></div>
+    <div class="cm"><h3>📖 Reading</h3><p>Students comprehend main ideas of complex written texts — print and on-screen, single or multiple — in <em>Narrative, Exposition and Discussion</em> texts.</p></div>
+    <div class="cm"><h3>✍️ Writing</h3><p>Students produce texts with clear and detailed structure, expressing ideas on issues by explaining strengths, weaknesses, and arguments for and against in Narrative, Exposition and Discussion texts.</p></div>
+    <div class="cm"><h3>🗣️ Speaking</h3><p>Students interact fluently and spontaneously with English native speakers in Narrative, Exposition, and Discussion interactions.</p></div>
+    <div class="cm"><h3>🎯 Relevance to Analytical Exposition</h3>
+      <div class="brow"><span class="bdg">Critical Thinking</span><span class="bdg">Argumentation</span><span class="bdg">Reading Comprehension</span><span class="bdg">Writing Skills</span><span class="bdg">Speaking Fluency</span></div>
+      <p style="margin-top:.5rem;">Mastering Analytical Exposition equips students with the ability to argue, persuade, and defend a position — essential for academic and professional communication.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LESSON MATERIAL ══ -->
+<div id="lessonScreen" class="screen cs">
+  <div class="tb"><button class="bb" onclick="showS('mainMenu')">◀ Menu</button><h2>📖 Analytical Exposition</h2></div>
+  <div class="cb">
+    <div class="tr">
+      <div class="t a" onclick="swT('lesson',0)">Overview</div>
+      <div class="t" onclick="swT('lesson',1)">Structure</div>
+      <div class="t" onclick="swT('lesson',2)">Language</div>
+      <div class="t" onclick="swT('lesson',3)">Examples</div>
+      <div class="t" onclick="swT('lesson',4)">Writing Tips</div>
+    </div>
+    <div class="tc a" id="lesson-0">
+      <div class="cm"><h3>📌 What is Analytical Exposition?</h3>
+        <p>An <strong style="color:var(--ny)">Analytical Exposition</strong> is an argumentative text that aims to <em>persuade the reader or listener</em> that something is important and worthy of attention.</p>
+        <div class="hb"><strong>Social Function:</strong> To persuade the reader or listener that something is an important matter needing attention, by presenting supporting arguments for a single thesis.</div>
+        <p style="margin-top:.5rem;">Unlike hortatory exposition, analytical exposition focuses on <em>analysis and argumentation</em> — not recommending action.</p>
+      </div>
+      <div class="cm"><h3>🌐 Topics in Grade XII Context</h3>
+        <div class="brow"><span class="bdg">Social Media Impact</span><span class="bdg">Environment</span><span class="bdg">Digital Payments</span><span class="bdg">Modern Lifestyle</span><span class="bdg">Technology in Education</span><span class="bdg">Borneo Biodiversity</span></div>
+        <p style="margin-top:.5rem;">Based on <em>Bahasa Inggris: Train of Thoughts XII</em> (Kemendikbudristek, 2022), exposition texts are explored through social media, nature, and future payment themes.</p>
+      </div>
+    </div>
+    <div class="tc" id="lesson-1">
+      <div class="cm"><h3>🏗️ Generic Structure</h3>
+        <ol><li><strong style="color:var(--nc2)">Thesis</strong> — Introduces the topic and states the writer's position.</li>
+        <li><strong style="color:var(--nc)">Arguments</strong> — Series of reasons/evidence supporting the thesis, each elaborated with details.</li>
+        <li><strong style="color:var(--ny)">Reiteration</strong> — Restates the thesis and summarises arguments. Reinforces the writer's position.</li></ol>
+      </div>
+      <div class="cm"><h3>📊 Structure in Detail</h3>
+        <div class="tbl"><table>
+          <tr><th>Part</th><th>Function</th><th>Signal Words</th></tr>
+          <tr><td><strong style="color:var(--nc2)">Thesis</strong></td><td>State the writer's position</td><td>"I believe…","It is argued that…"</td></tr>
+          <tr><td><strong style="color:var(--nc)">Argument 1</strong></td><td>First supporting reason + evidence</td><td>"First of all…","Firstly…"</td></tr>
+          <tr><td><strong style="color:var(--nc)">Argument 2</strong></td><td>Second supporting reason + evidence</td><td>"Furthermore…","In addition…"</td></tr>
+          <tr><td><strong style="color:var(--nc)">Argument 3+</strong></td><td>Additional supporting points</td><td>"Moreover…","Additionally…"</td></tr>
+          <tr><td><strong style="color:var(--ny)">Reiteration</strong></td><td>Restate and reinforce thesis</td><td>"In conclusion…","Therefore…"</td></tr>
+        </table></div>
+      </div>
+      <div class="cm"><h3>🔄 Analytical Exposition vs Discussion</h3>
+        <div class="tbl"><table>
+          <tr><th>Feature</th><th>Analytical Exposition</th><th>Discussion</th></tr>
+          <tr><td>Stance</td><td>One-sided (writer's view)</td><td>Balanced (two sides)</td></tr>
+          <tr><td>Purpose</td><td>Persuade using arguments</td><td>Present both sides fairly</td></tr>
+          <tr><td>Conclusion</td><td>Reinforce writer's position</td><td>Give recommendation</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="tc" id="lesson-2">
+      <div class="cm"><h3>🗣️ Language Features</h3>
+        <ul><li><strong>Simple Present Tense</strong> — "Social media <em>affects</em> teenagers' mental health."</li>
+        <li><strong>Modal verbs</strong> — <em>should, must, can, will</em></li>
+        <li><strong>Connectives/Cohesive Devices</strong> — to link arguments logically</li>
+        <li><strong>Passive Voice</strong> — for objectivity</li>
+        <li><strong>Nominalisation</strong> — verbs into nouns (<em>develop → development</em>)</li>
+        <li><strong>Technical vocabulary</strong> — subject-specific terms</li></ul>
+      </div>
+      <div class="cm"><h3>🔗 Cohesive Devices</h3>
+        <div class="tbl"><table>
+          <tr><th>Category</th><th>Examples</th></tr>
+          <tr><td>Addition</td><td>furthermore, moreover, in addition, besides, also</td></tr>
+          <tr><td>Causality</td><td>therefore, thus, consequently, as a result, hence</td></tr>
+          <tr><td>Contrast</td><td>however, although, on the other hand, despite</td></tr>
+          <tr><td>Sequence</td><td>firstly, secondly, finally, next, then</td></tr>
+          <tr><td>Emphasis</td><td>indeed, in fact, clearly, undoubtedly, certainly</td></tr>
+          <tr><td>Example</td><td>for instance, for example, such as, namely</td></tr>
+        </table></div>
+      </div>
+      <div class="cm"><h3>⚙️ Grammatical Patterns</h3>
+        <div class="ex">"It is <strong>widely believed</strong> that…" → Passive + cleft sentence</div>
+        <div class="ex">"There is no doubt that…" → Impersonal expression</div>
+        <div class="ex">"Research has shown that…" → Present perfect for evidence</div>
+        <div class="ex">"One of the most significant problems is…" → Superlative for emphasis</div>
+      </div>
+    </div>
+    <div class="tc" id="lesson-3">
+      <div class="cm"><h3>📝 Sample: Social Media & Teenagers</h3>
+        <div style="border-left:3px solid var(--nc2);padding:.4rem .9rem;margin:.4rem 0;">
+          <p style="margin-bottom:.4rem;"><strong style="color:var(--nc2)">THESIS:</strong> Social media has become inseparable from teenagers' daily lives. However, its excessive use poses serious threats to their mental health and academic performance.</p>
+          <p style="margin-bottom:.4rem;"><strong style="color:var(--nc)">ARGUMENT 1:</strong> First of all, heavy social media use is linked to anxiety and depression. Studies show teenagers who spend more than three hours daily on social platforms report higher levels of loneliness and low self-esteem.</p>
+          <p style="margin-bottom:.4rem;"><strong style="color:var(--nc)">ARGUMENT 2:</strong> Furthermore, social media significantly reduces academic focus. Constant notifications disrupt deep concentration, resulting in decreased study time and poor grades.</p>
+          <p style="margin-bottom:.4rem;"><strong style="color:var(--nc)">ARGUMENT 3:</strong> Moreover, teenagers are exposed to cyberbullying — a growing phenomenon that causes emotional distress and, in severe cases, leads to school dropout.</p>
+          <p><strong style="color:var(--ny)">REITERATION:</strong> In conclusion, excessive social media use clearly harms teenagers' mental health and academic achievement. Families and schools must implement balanced screen-time policies.</p>
+        </div>
+      </div>
+      <div class="cm"><h3>📌 Sample: Environmental Conservation</h3>
+        <div style="border-left:3px solid var(--nc);padding:.4rem .9rem;">
+          <p style="margin-bottom:.3rem;"><strong style="color:var(--nc2)">Thesis:</strong> Protecting Borneo's rainforest is not merely an environmental concern — it is a matter of global survival.</p>
+          <p style="margin-bottom:.3rem;"><strong style="color:var(--nc)">Arg 1:</strong> Borneo's forests are home to thousands of endemic species. Deforestation permanently destroys biodiversity that took millions of years to evolve.</p>
+          <p style="margin-bottom:.3rem;"><strong style="color:var(--nc)">Arg 2:</strong> The rainforest acts as Earth's carbon sink, absorbing CO₂ and regulating the global climate.</p>
+          <p><strong style="color:var(--ny)">Reiteration:</strong> Therefore, immediate international conservation efforts must be implemented to preserve Borneo's irreplaceable ecosystem.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tc" id="lesson-4">
+      <div class="cm"><h3>✏️ Step-by-Step Writing Guide</h3>
+        <ol><li><strong>Choose a debatable topic</strong> — pick an issue where you have a clear stance.</li>
+        <li><strong>Write a strong thesis</strong> — state your position clearly in the opening paragraph.</li>
+        <li><strong>Develop 3+ arguments</strong> — each with a topic sentence, evidence, and explanation.</li>
+        <li><strong>Use appropriate language features</strong> — connectives, modal verbs, passive voice.</li>
+        <li><strong>Write the reiteration</strong> — paraphrase thesis + summarise key arguments. No new ideas.</li>
+        <li><strong>Edit for cohesion</strong> — check arguments flow logically.</li></ol>
+      </div>
+      <div class="cm"><h3>⚠️ Common Mistakes to Avoid</h3>
+        <ul><li>❌ Mixing both sides (that's a discussion text)</li>
+        <li>❌ Excessive first-person ("I think" repeatedly)</li>
+        <li>❌ Arguments without evidence</li>
+        <li>❌ New information in the reiteration</li>
+        <li>❌ Using past tense for stating facts</li>
+        <li>❌ Vague or general thesis</li></ul>
+      </div>
+      <div class="cm"><h3>💡 Strong Argument Starters</h3>
+        <div class="ex">First and foremost, it is evident that…</div>
+        <div class="ex">Research has conclusively demonstrated that…</div>
+        <div class="ex">An equally compelling reason is that…</div>
+        <div class="ex">Critics may argue that… ; however, the evidence clearly shows…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME SCREEN ══ -->
+<div id="gameScreen" class="screen" style="background:#040610;">
+  <div class="tb" style="padding:.5rem .8rem;">
+    <button class="bb" onclick="showS('mainMenu')">◀ Menu</button>
+    <h2>🐛 Worm Quest — Slither Mode</h2>
+    <div style="font-size:.7rem;color:#506888;margin-left:auto;" id="gHint">Drag joystick or move mouse</div>
+  </div>
+  <canvas id="gameCanvas" style="flex:1;display:block;width:100%;"></canvas>
+  <div class="gbar">
+    <div class="ginfo">
+      <div>⭐ <b id="gcS">0</b></div>
+      <div>📏 <b id="gcL">5</b></div>
+      <div>🏆 Best: <b id="gcB">0</b></div>
+      <div id="pwLabel" style="color:var(--ny);display:none;">⚡ <b id="pwName">—</b></div>
+    </div>
+    <button class="boost-btn" id="boostBtn" ontouchstart="boostOn()" ontouchend="boostOff()" onmousedown="boostOn()" onmouseup="boostOff()">⚡ BOOST</button>
+    <div class="joystick-wrap" style="margin-left:.5rem;">
+      <div id="joystickBase">
+        <div id="joystickKnob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUESTION MODAL ══ -->
+<div id="qModal" class="mo" style="display:none;">
+  <div class="mb">
+    <div class="ql">💎 ANALYTICAL EXPOSITION CHALLENGE</div>
+    <h3 id="mQ">Question?</h3>
+    <div class="qo" id="mO"></div>
+    <div class="fb" id="mF"></div>
+    <button class="contbtn" id="mCont" onclick="closeQ()">Continue ▶</button>
+  </div>
+</div>
+
+<!-- ══ GAME OVER MODAL ══ -->
+<div id="goModal" class="mo" style="display:none;">
+  <div class="mb" style="text-align:center;">
+    <div style="font-size:3rem;">💥</div>
+    <h3 style="color:var(--np);font-size:1.2rem;margin:.4rem 0;">Game Over!</h3>
+    <div style="margin:.8rem 0;font-size:1.4rem;color:var(--ny);">Score: <strong id="goS">0</strong></div>
+    <div style="font-size:.82rem;color:#6080a0;margin-bottom:.8rem;" id="goMsg"></div>
+    <button onclick="restartGame()" style="background:linear-gradient(135deg,var(--nc),#00c070);border:none;border-radius:11px;padding:.65rem 1.8rem;color:#040d06;font-weight:700;font-size:.95rem;cursor:pointer;margin:.25rem;">▶ Play Again</button>
+    <button onclick="showS('mainMenu');stopGame()" style="background:rgba(0,80,130,.28);border:1px solid #1a4a78;border-radius:11px;padding:.65rem 1.8rem;color:#78b0d0;font-size:.95rem;cursor:pointer;margin:.25rem;">◀ Menu</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ SCREEN ══ -->
+<div id="quizScreen" class="screen" style="background:#060d20;">
+  <div class="tb"><button class="bb" onclick="showS('mainMenu')">◀ Menu</button><h2>❓ Interactive Quiz</h2></div>
+  <div id="qzCont" style="flex:1;overflow-y:auto;"></div>
+</div>
+
+<!-- ══ REFLECTION ══ -->
+<div id="reflectionScreen" class="screen" style="background:#060d20;">
+  <div class="tb"><button class="bb" onclick="showS('mainMenu')">◀ Menu</button><h2>💭 Learning Reflection</h2></div>
+  <div style="overflow-y:auto;flex:1;"><div class="cb">
+    <div class="cm"><h3>🔄 Reflection 3-2-1 + Emotion</h3>
+      <p style="margin-bottom:.7rem;">Reflect on what you've learned about Analytical Exposition.</p>
+      <div style="margin-bottom:.9rem;"><div style="color:var(--nc2);font-size:.82rem;margin-bottom:.35rem;">3️⃣ Three things I learned:</div>
+        <textarea class="rta" id="rfl3" placeholder="1. I learned that...\n2. I understand now that...\n3. A new concept I discovered was..."></textarea></div>
+      <div style="margin-bottom:.9rem;"><div style="color:var(--nc);font-size:.82rem;margin-bottom:.35rem;">2️⃣ Two things I found interesting / enjoyable:</div>
+        <textarea class="rta" id="rfl2" placeholder="1. I really enjoyed...\n2. The most interesting part was..."></textarea></div>
+      <div style="margin-bottom:.9rem;"><div style="color:var(--ny);font-size:.82rem;margin-bottom:.35rem;">1️⃣ One question I still have:</div>
+        <textarea class="rta" id="rfl1" placeholder="I'm still wondering about..."></textarea></div>
+      <div><div style="color:var(--no);font-size:.82rem;margin-bottom:.4rem;">😊 How do you feel about today's learning?</div>
+        <div class="ree">
+          <div class="eb" onclick="selEmo(this,'😊')">😊<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Happy</div></div>
+          <div class="eb" onclick="selEmo(this,'🤩')">🤩<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Excited</div></div>
+          <div class="eb" onclick="selEmo(this,'💡')">💡<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Inspired</div></div>
+          <div class="eb" onclick="selEmo(this,'😐')">😐<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Neutral</div></div>
+          <div class="eb" onclick="selEmo(this,'😕')">😕<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Confused</div></div>
+          <div class="eb" onclick="selEmo(this,'❓')">❓<div style="font-size:.58rem;margin-top:.15rem;color:#507090;">Questions!</div></div>
+        </div>
+      </div>
+      <button class="rsb" onclick="subRefl()">✅ Submit Reflection</button>
+    </div>
+    <div id="rflResult" style="display:none;" class="cm"><h3>✨ Reflection Saved!</h3><p id="rflTxt" style="color:#70b890;line-height:1.7;"></p></div>
+  </div></div>
+</div>
+
+<!-- ══ CLOSING ══ -->
+<div id="closingScreen" class="screen">
+  <div class="tb"><button class="bb" onclick="showS('mainMenu')">◀ Menu</button><h2>🏆 Closing & Certificate</h2></div>
+  <div style="overflow-y:auto;flex:1;padding:.9rem;">
+    <div style="text-align:center;margin-bottom:.8rem;"><div style="font-size:.7rem;letter-spacing:.18em;color:#506070;">ANALYTICAL EXPOSITION — 6 KEY LAYERS</div></div>
+    <div class="ig" style="max-width:560px;margin:0 auto .9rem;">
+      <div class="ic"><div class="ii">🎯</div><h4>1. Definition</h4><p>Persuades readers that an issue is important through logical arguments</p></div>
+      <div class="ic"><div class="ii">🏗️</div><h4>2. Structure</h4><p>Thesis → Arguments (3+) → Reiteration</p></div>
+      <div class="ic"><div class="ii">🗣️</div><h4>3. Language</h4><p>Simple present, modals, cohesive devices, passive, nominalisation</p></div>
+      <div class="ic"><div class="ii">✍️</div><h4>4. Writing</h4><p>Stance → Thesis → 3 arguments with evidence → Restate</p></div>
+      <div class="ic"><div class="ii">🔍</div><h4>5. Analysis</h4><p>Identify thesis, trace arguments, evaluate evidence quality</p></div>
+      <div class="ic"><div class="ii">🌏</div><h4>6. Real Use</h4><p>Essays, op-eds, debates, academic papers, speeches</p></div>
+    </div>
+    <div class="cert" id="certBox">
+      <div class="ct">Certificate of Completion</div>
+      <div style="font-size:.7rem;color:#506070;margin:.2rem 0;">EXPO QUEST — Analytical Exposition MPI</div>
+      <div style="color:#708090;font-size:.78rem;margin:.2rem 0;">This certifies that</div>
+      <div class="cn" id="certN">Student Name</div>
+      <div style="color:#708090;font-size:.78rem;">has successfully completed</div>
+      <div style="color:#b8d8f0;font-size:.82rem;margin:.2rem 0;font-weight:600;">Analytical Exposition Interactive Learning</div>
+      <div style="color:#506070;font-size:.7rem;">Grade XII · Advanced English · Fase F · 2025</div>
+      <div style="font-size:2.2rem;margin:.4rem 0;">🏆</div>
+      <div class="cs2" id="certSc">Score: —</div>
+      <div style="font-size:.68rem;color:#506070;margin-top:.3rem;">SK BSKAP No.046/H/KR/2025 · Kurikulum Merdeka</div>
+      <div class="dbs">
+        <button class="db" onclick="dlCert()">⬇ Download / Save Certificate</button>
+      </div>
+    </div>
+    <div style="text-align:center;padding-bottom:1.5rem;"><button class="pab" onclick="showS('mainMenu')">🏠 Back to Menu</button></div>
+  </div>
+</div>
+
+<!-- ══ CERTIFICATE PREVIEW MODAL ══ -->
+<div id="certModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:center;padding:1rem;touch-action:auto;">
+  <div style="background:#0b1228;border:2px solid #ffd700;border-radius:16px;padding:1rem;max-width:480px;width:100%;text-align:center;">
+    <div style="font-size:.75rem;color:#ffd700;letter-spacing:.15em;margin-bottom:.6rem;">🏆 YOUR CERTIFICATE</div>
+    <img id="certPreviewImg" src="" alt="Certificate" style="width:100%;border-radius:8px;display:block;margin:0 auto .8rem;">
+    <div id="certSaveMsg" style="font-size:.8rem;color:#80c0a0;margin-bottom:.8rem;line-height:1.5;"></div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;">
+      <button id="certOpenBtn" onclick="openCertNewTab()" style="background:linear-gradient(135deg,#004a96,#0068c0);border:none;border-radius:10px;padding:.7rem;color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;">🔗 Open Image (then Save)</button>
+      <button onclick="document.getElementById('certModal').style.display='none'" style="background:rgba(255,255,255,.08);border:1px solid #2a4a6a;border-radius:10px;padding:.6rem;color:#80a0c0;font-size:.85rem;cursor:pointer;">✖ Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════════════════════
+let AS=JSON.parse(localStorage.getItem('expoQ2')||'{}');
+['quizScore','gameBest'].forEach(k=>{if(!AS[k])AS[k]=0;});
+if(!AS.reflDone)AS.reflDone=false;
+if(!AS.playerName)AS.playerName='';
+let selEmoStr='😊';
+function saveAS(){localStorage.setItem('expoQ2',JSON.stringify(AS));}
+
+// Stars
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const d=document.createElement('div');d.className='star';
+    const z=Math.random()*2.5+.5;
+    d.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;`;
+    s.appendChild(d);
+  }
+})();
+if(AS.playerName)document.getElementById('playerName').value=AS.playerName;
+
+function startApp(){
+  const n=document.getElementById('playerName').value.trim()||'Student';
+  AS.playerName=n;saveAS();
+  document.getElementById('mpn').textContent=n;
+  updSbar();showS('mainMenu');snd('click');
+}
+function showS(id){
+  // Auto-stop game if leaving game screen
+  const wasGame=document.getElementById('gameScreen')?.classList.contains('active');
+  if(wasGame && id!=='gameScreen') stopGame();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  snd('click');
+}
+function updSbar(){
+  document.getElementById('sbQ').textContent=AS.quizScore>0?AS.quizScore+'%':'—';
+  document.getElementById('sbG').textContent=AS.gameBest||'—';
+  document.getElementById('sbR').textContent=AS.reflDone?'✅':'—';
+}
+function swT(p,i){
+  document.querySelectorAll(`#${p}Screen .t`).forEach((t,j)=>t.classList.toggle('a',j===i));
+  document.querySelectorAll(`#${p}Screen .tc`).forEach((c,j)=>c.classList.toggle('a',j===i));
+  snd('click');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  AUDIO
+// ═══════════════════════════════════════════════════════════════
+let aCtx=null;
+function getA(){if(!aCtx)aCtx=new(window.AudioContext||window.webkitAudioContext)();return aCtx;}
+function snd(t){
+  try{
+    const c=getA(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    if(t==='click'){o.frequency.value=620;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.07);o.start();o.stop(c.currentTime+.07);}
+    else if(t==='eat'){o.type='sine';o.frequency.setValueAtTime(440,c.currentTime);o.frequency.linearRampToValueAtTime(760,c.currentTime+.1);g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.14);o.start();o.stop(c.currentTime+.14);}
+    else if(t==='gem'){o.type='triangle';o.frequency.setValueAtTime(900,c.currentTime);o.frequency.linearRampToValueAtTime(1400,c.currentTime+.22);g.gain.setValueAtTime(.22,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.28);o.start();o.stop(c.currentTime+.28);}
+    else if(t==='ok'){[0,4,7,12].forEach((n,i)=>{const oo=c.createOscillator(),gg=c.createGain();oo.connect(gg);gg.connect(c.destination);oo.frequency.value=440*Math.pow(2,n/12);gg.gain.setValueAtTime(.18,c.currentTime+i*.09);gg.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.09+.14);oo.start(c.currentTime+i*.09);oo.stop(c.currentTime+i*.09+.14);});}
+    else if(t==='bad'){o.type='sawtooth';o.frequency.value=180;g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.28);o.start();o.stop(c.currentTime+.28);}
+    else if(t==='die'){o.type='sawtooth';o.frequency.setValueAtTime(320,c.currentTime);o.frequency.linearRampToValueAtTime(60,c.currentTime+.6);g.gain.setValueAtTime(.28,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6);}
+    else if(t==='pw'){o.type='triangle';o.frequency.setValueAtTime(600,c.currentTime);o.frequency.linearRampToValueAtTime(1000,c.currentTime+.15);g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.2);o.start();o.stop(c.currentTime+.2);}
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GAME ENGINE — TRUE SLITHER.IO / WORMS ZONE STYLE
+//  Smooth continuous movement, mouse/joystick following, wrap arena
+// ═══════════════════════════════════════════════════════════════
+const GS=16; // segment spacing — like Slither segments
+let gRun=false,gRAF=null,gScore=0,gLastT=0;
+
+// Player worm: array of {x,y} world coords, smooth movement
+let pSegs=[],pAngle=0,pTargetAngle=0,pSpeed=1.2,pBaseRadius=9,pBoost=false;
+let pBoostFuel=100,pBoostMax=100,pInvincible=0,pLives=3,pFlash=0;
+
+// Camera / world
+let WW=2000,WH=2000; // world size
+let camX=0,camY=0;
+
+// Input
+let mouseX=0,mouseY=0; // screen coords
+let jActive=false,jAngle=0; // joystick
+
+// Food, gems, powerups, enemies
+let foods=[],gems=[],powerups=[],enemies=[];
+let particles=[];
+let qActive=false,pendGrow=0;
+
+const FOOD_DATA=[
+  {emoji:'🍎',color:'#ff4040'},{emoji:'🍞',color:'#e0a040'},{emoji:'🌮',color:'#ff9020'},
+  {emoji:'🍔',color:'#c08020'},{emoji:'🥦',color:'#40c040'},{emoji:'🌭',color:'#e06030'},
+  {emoji:'🍇',color:'#9040d0'},{emoji:'🥕',color:'#ff8020'},{emoji:'🧁',color:'#ff80c0'},
+  {emoji:'🍕',color:'#ff6020'},{emoji:'🫐',color:'#6060f0'},{emoji:'🥝',color:'#80d040'},
+];
+const PW_TYPES=[
+  {name:'Speed Boost',icon:'⚡',color:'#ffe600',effect:'speed'},
+  {name:'Ghost Mode',icon:'👻',color:'#a0a0ff',effect:'ghost'},
+  {name:'Score ×2',icon:'✨',color:'#ff60ff',effect:'double'},
+  {name:'Shrink Ray',icon:'🔵',color:'#00d0ff',effect:'shrink'},
+];
+
+const QUESTIONS=[
+  {q:"What is the MAIN PURPOSE of an Analytical Exposition?",o:["To tell a story","To persuade readers an issue is important","To describe a place","To explain a process"],a:1},
+  {q:"Which part INTRODUCES the writer's position?",o:["Argument","Reiteration","Thesis","Conclusion"],a:2},
+  {q:"What does the REITERATION do?",o:["Introduces new evidence","Restates thesis and summarises arguments","Presents opposing views","Tells background of topic"],a:1},
+  {q:"Which tense is MOST USED in Analytical Exposition?",o:["Past perfect","Simple future","Simple present","Past continuous"],a:2},
+  {q:"'Furthermore, research shows that…' — what role does this play?",o:["Thesis","Reiteration","A supporting argument","A counterargument"],a:2},
+  {q:"Analytical Exposition differs from Discussion because it is…",o:["Balanced — showing both sides","One-sided — supporting one position","Narrative — telling a story","Descriptive — describing an object"],a:1},
+  {q:"Which connective signals ADDITION?",o:["However","Therefore","Moreover","Although"],a:2},
+  {q:"'Social media affects teenagers' mental health.' This is…",o:["Past simple","Present perfect","Simple present — active","Future tense"],a:2},
+  {q:"Which is the best THESIS statement?",o:["Once upon a time…","How do you feel about climate change?","Climate change poses the greatest threat to civilisation.","There are two sides to the debate."],a:2},
+  {q:"What is NOMINALISATION?",o:["Using passive voice","Turning verbs into nouns (develop→development)","Adding modal verbs","Using linking words"],a:1},
+  {q:"'In conclusion, screen time is harmful.' This belongs to the…",o:["Thesis","First argument","Reiteration","Second argument"],a:2},
+  {q:"Which is NOT a cohesive device for CAUSALITY?",o:["Therefore","Furthermore","Thus","Consequently"],a:1},
+  {q:"What makes an argument STRONG?",o:["Personal feelings only","Topic sentence + evidence + explanation","Long introduction","Emotional language only"],a:1},
+  {q:"Which text type RECOMMENDS action at the end?",o:["Narrative","Hortatory Exposition","Discussion","Descriptive"],a:1},
+  {q:"'It is widely believed that…' is an example of…",o:["Active voice","Impersonal passive construction","Nominalisation","Modal verb"],a:1},
+  {q:"How many arguments should a well-structured exposition have?",o:["Exactly one","At least two, ideally three or more","Exactly five","No specific number"],a:1},
+  {q:"Which uses PASSIVE VOICE for objectivity?",o:["I found social media is harmful.","Social media has been found to be harmful.","We think social media harms people.","They discovered social media is bad."],a:1},
+  {q:"The topic sentence of an argument should…",o:["Summarise entire text","Introduce unrelated idea","State the main point of that argument","Only ask a question"],a:2},
+  {q:"Which modal verb shows NECESSITY or obligation?",o:["Can","Would","Must / Should","Might"],a:2},
+  {q:"What should NOT be in the Reiteration?",o:["Restatement of thesis","Summary of arguments","New evidence not discussed","Closing thought"],a:2},
+  {q:"'Deforestation leads to extinction of endemic species.' This is a…",o:["Thesis","Supporting detail/evidence","Reiteration","Counter-argument"],a:1},
+  {q:"'Firstly… Secondly… ___, social media is addictive.'",o:["However","Thirdly / Finally","Therefore","In contrast"],a:1},
+  {q:"What is the social function of Analytical Exposition?",o:["Entertain with a story","Describe a person","Persuade that an issue deserves attention","Explain a process"],a:2},
+  {q:"'The use of plastic must be reduced.' 'Must' is a…",o:["Connective","Modal verb for obligation","Nominalisation","Passive voice marker"],a:1},
+  {q:"In 'Pollution causes irreversible damage', 'damage' is…",o:["A verb","An adjective","A nominalisation (noun)","A preposition"],a:2},
+  {q:"Which cohesive device introduces an EXAMPLE?",o:["Therefore","Moreover","For instance","However"],a:2},
+  {q:"A good argument paragraph structure is…",o:["Evidence only","Claim + Evidence + Explanation","Question + Answer","Introduction + Conclusion"],a:1},
+  {q:"The word 'undoubtedly' in an argument is an example of…",o:["Connective of contrast","Emphasis / hedging language","Modal verb","Passive construction"],a:1},
+  {q:"Which best describes the THESIS in Analytical Exposition?",o:["A list of facts","The writer's position on an issue","A story about the topic","A question to the reader"],a:1},
+  {q:"'Despite the criticism, social media has significant benefits.' What does 'despite' signal?",o:["Causality","Addition","Contrast","Sequence"],a:2},
+];
+let usedQ=[];
+function getQ(){
+  if(usedQ.length>=QUESTIONS.length)usedQ=[];
+  const rem=QUESTIONS.map((_,i)=>i).filter(i=>!usedQ.includes(i));
+  const i=rem[Math.floor(Math.random()*rem.length)];
+  usedQ.push(i);return QUESTIONS[i];
+}
+
+// ─── INIT GAME ───
+function initGame(){
+  const canvas=document.getElementById('gameCanvas');
+  canvas.width=canvas.clientWidth||window.innerWidth;
+  canvas.height=canvas.clientHeight||(window.innerHeight-120);
+  WW=canvas.width*2.5; WH=canvas.height*2.5;
+
+  // Player starts in world centre
+  const sx=WW/2,sy=WH/2;
+  pSegs=[];
+  for(let i=0;i<5;i++)pSegs.push({x:sx-i*GS,y:sy});
+  pAngle=0;pTargetAngle=0;pSpeed=2.2;pBoost=false;pBoostFuel=100;
+  gScore=0;pendGrow=0;particles=[];foods=[];gems=[];powerups=[];enemies=[];qActive=false;
+  pInvincible=0;pLives=3;pFlash=0;
+  camX=sx-canvas.width/2; camY=sy-canvas.height/2;
+  document.getElementById('gcS').textContent=0;
+  document.getElementById('gcL').textContent=pSegs.length;
+  document.getElementById('gcB').textContent=AS.gameBest;
+  document.getElementById('pwLabel').style.display='none';
+
+  // Spawn items
+  for(let i=0;i<60;i++)spawnFood();
+  for(let i=0;i<6;i++)spawnGem();
+  for(let i=0;i<3;i++)spawnPowerup();
+  spawnEnemy(4);
+
+  // Set initial mouse to canvas centre
+  mouseX=canvas.width/2; mouseY=canvas.height/2;
+
+  gRun=true;gLastT=0;
+  if(gRAF)cancelAnimationFrame(gRAF);
+  gRAF=requestAnimationFrame(gameLoop);
+
+  // Canvas resize on orientation/window change
+  if(!window._gameResizeHandler){
+    window._gameResizeHandler=function(){
+      if(!document.getElementById('gameScreen').classList.contains('active'))return;
+      const c=document.getElementById('gameCanvas');
+      c.width=c.clientWidth||window.innerWidth;
+      c.height=c.clientHeight||(window.innerHeight-120);
+    };
+    window.addEventListener('resize',window._gameResizeHandler);
+    window.addEventListener('orientationchange',window._gameResizeHandler);
+  }
+
+  // Mouse/touch on canvas only (not the whole document)
+  canvas.onmousemove=e=>{
+    const r=canvas.getBoundingClientRect();
+    mouseX=e.clientX-r.left; mouseY=e.clientY-r.top;
+  };
+  canvas.ontouchstart=e=>{
+    // Only if touched element is the canvas itself
+    if(e.target===canvas){
+      e.preventDefault();
+      const r=canvas.getBoundingClientRect();
+      mouseX=e.touches[0].clientX-r.left; mouseY=e.touches[0].clientY-r.top;
+    }
+  };
+  canvas.ontouchmove=e=>{
+    if(e.target===canvas){
+      e.preventDefault();
+      const r=canvas.getBoundingClientRect();
+      mouseX=e.touches[0].clientX-r.left; mouseY=e.touches[0].clientY-r.top;
+    }
+  };
+
+  // Joystick
+  setupJoystick();
+}
+
+function stopGame(){
+  gRun=false;
+  if(gRAF){cancelAnimationFrame(gRAF);gRAF=null;}
+  // Remove canvas events
+  const canvas=document.getElementById('gameCanvas');
+  if(canvas){canvas.onmousemove=null;canvas.ontouchmove=null;canvas.ontouchstart=null;}
+  // Remove joystick document events
+  if(_joyMoveHandler){document.removeEventListener('mousemove',_joyMoveHandler);_joyMoveHandler=null;}
+  if(_joyUpHandler){document.removeEventListener('mouseup',_joyUpHandler);_joyUpHandler=null;}
+  jActive=false;
+}
+
+function restartGame(){
+  document.getElementById('goModal').style.display='none';
+  document.getElementById('qModal').style.display='none';
+  qActive=false;
+  initGame();
+}
+
+// ─── JOYSTICK SETUP ───
+let _joyMoveHandler=null, _joyUpHandler=null;
+function setupJoystick(){
+  const base=document.getElementById('joystickBase');
+  const knob=document.getElementById('joystickKnob');
+  const bRect=()=>base.getBoundingClientRect();
+  let active=false;
+
+  // Remove any previous document-level handlers
+  if(_joyMoveHandler) document.removeEventListener('mousemove',_joyMoveHandler);
+  if(_joyUpHandler) document.removeEventListener('mouseup',_joyUpHandler);
+
+  function move(cx,cy){
+    const r=bRect(),bx=r.left+r.width/2,by=r.top+r.height/2;
+    const dx=cx-bx,dy=cy-by;
+    const dist=Math.hypot(dx,dy);
+    const max=r.width/2-18;
+    const clamped=Math.min(dist,max);
+    const nx=dist>0?dx/dist:0,ny=dist>0?dy/dist:0;
+    knob.style.transform=`translate(calc(-50% + ${nx*clamped}px),calc(-50% + ${ny*clamped}px))`;
+    if(dist>8){jActive=true;jAngle=Math.atan2(dy,dx);}
+    else{jActive=false;}
+  }
+  function reset(){
+    knob.style.transform='translate(-50%,-50%)';
+    jActive=false;active=false;
+  }
+
+  base.addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();active=true;move(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+  base.addEventListener('touchmove',e=>{e.stopPropagation();e.preventDefault();if(active)move(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+  base.addEventListener('touchend',e=>{e.stopPropagation();e.preventDefault();reset();},{passive:false});
+  base.addEventListener('mousedown',e=>{active=true;move(e.clientX,e.clientY);});
+
+  _joyMoveHandler=e=>{if(active)move(e.clientX,e.clientY);};
+  _joyUpHandler=()=>{if(active)reset();};
+  document.addEventListener('mousemove',_joyMoveHandler);
+  document.addEventListener('mouseup',_joyUpHandler);
+}
+
+// Boost buttons
+function boostOn(){pBoost=true;snd('pw');}
+function boostOff(){pBoost=false;}
+
+// ─── SPAWN FUNCTIONS ───
+function rnd(max){return Math.random()*max;}
+function spawnFood(){
+  foods.push({
+    x:rnd(WW),y:rnd(WH),
+    r:7+Math.random()*5,
+    data:FOOD_DATA[Math.floor(Math.random()*FOOD_DATA.length)],
+    pulse:Math.random()*Math.PI*2
+  });
+}
+function spawnGem(){
+  gems.push({x:rnd(WW),y:rnd(WH),r:10,angle:Math.random()*Math.PI*2,pulse:0});
+}
+function spawnPowerup(){
+  powerups.push({
+    x:rnd(WW),y:rnd(WH),r:12,
+    type:PW_TYPES[Math.floor(Math.random()*PW_TYPES.length)],
+    pulse:Math.random()*Math.PI*2,life:15000
+  });
+}
+function spawnEnemy(n=1){
+  for(let i=0;i<n;i++){
+    const hues=[0,30,200,270,120,180];
+    const hue=hues[enemies.length%hues.length];
+    const ex=rnd(WW),ey=rnd(WH);
+    const angle=Math.random()*Math.PI*2;
+    const segs=[];
+    const initLen=5+Math.floor(Math.random()*4);
+    for(let j=0;j<initLen;j++)
+      segs.push({x:ex-Math.cos(angle)*j*GS, y:ey-Math.sin(angle)*j*GS});
+    enemies.push({segs,angle,targetAngle:angle,speed:0.8+Math.random()*.4,hue,
+      r:8+Math.random()*3,score:0,turnTimer:0,aiMode:'wander',name:'Enemy '+(i+1)});
+  }
+}
+
+// ─── GAME LOOP ───
+function gameLoop(ts){
+  if(!gRun)return;
+  const dt=Math.min(ts-gLastT,50); gLastT=ts;
+  if(!qActive){
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateParticles(dt);
+    maintainItems();
+    checkPowerupExpiry(dt);
+    if(pFlash>0)pFlash-=dt;
+  }
+  drawGame();
+  gRAF=requestAnimationFrame(gameLoop);
+}
+
+// ─── ACTIVE POWERUP ───
+let activePW=null,activePWTimer=0;
+function applyPW(type){
+  activePW=type;activePWTimer=7000;
+  document.getElementById('pwLabel').style.display='flex';
+  document.getElementById('pwName').textContent=type.icon+' '+type.name;
+  snd('pw');
+}
+function checkPowerupExpiry(dt){
+  if(activePW){
+    activePWTimer-=dt;
+    if(activePWTimer<=0){
+      const expiredEffect=activePW.effect;
+      activePW=null;
+      document.getElementById('pwLabel').style.display='none';
+      if(expiredEffect==='speed')pSpeed=2.2;
+    }
+  }
+}
+
+// ─── UPDATE PLAYER ───
+function updatePlayer(dt){
+  const canvas=document.getElementById('gameCanvas');
+
+  // Determine target angle
+  if(jActive){
+    pTargetAngle=jAngle;
+  } else {
+    // Mouse / touch: direction from head to mouse (screen coords)
+    const headScreenX=pSegs[0].x-camX;
+    const headScreenY=pSegs[0].y-camY;
+    pTargetAngle=Math.atan2(mouseY-headScreenY, mouseX-headScreenX);
+  }
+
+  // Smooth angle interpolation (turn rate)
+  let da=pTargetAngle-pAngle;
+  while(da>Math.PI)da-=Math.PI*2;
+  while(da<-Math.PI)da+=Math.PI*2;
+  const turnRate=0.12*(dt/16);
+  pAngle+=da*Math.min(1,turnRate*6);
+
+  // Speed — gradual increase based on score: starts slow, gets faster
+  // Level 1(score 0-20)=1.2, L2(21-50)=1.5, L3(51-100)=1.8, L4(101-180)=2.1, L5(181+)=2.5
+  const speedLevel = gScore<20?1.2 : gScore<50?1.5 : gScore<100?1.8 : gScore<180?2.1 : 2.5;
+  pSpeed = speedLevel;
+  let spd=pSpeed*(dt/16);
+  if(pBoost && pBoostFuel>0){spd*=1.7;pBoostFuel=Math.max(0,pBoostFuel-dt*0.07);}
+  else{pBoostFuel=Math.min(pBoostMax,pBoostFuel+dt*0.018);}
+  if(activePW?.effect==='speed')spd*=1.5;
+
+  // Move head
+  const head=pSegs[0];
+  let nx=head.x+Math.cos(pAngle)*spd;
+  let ny=head.y+Math.sin(pAngle)*spd;
+
+  // Wrap world
+  nx=((nx%WW)+WW)%WW;
+  ny=((ny%WH)+WH)%WH;
+
+  // Move segments (each follows previous)
+  for(let i=pSegs.length-1;i>0;i--){
+    const prev=pSegs[i-1];
+    const curr=pSegs[i];
+    const dx=prev.x-curr.x, dy=prev.y-curr.y;
+    const dist=Math.hypot(dx,dy);
+    if(dist>GS){
+      curr.x+=dx/dist*(dist-GS);
+      curr.y+=dy/dist*(dist-GS);
+    }
+  }
+  pSegs[0]={x:nx,y:ny};
+
+  // Add pending growth
+  if(pendGrow>0){
+    for(let i=0;i<Math.min(pendGrow,3);i++){
+      pSegs.push({...pSegs[pSegs.length-1]});
+    }
+    pendGrow=Math.max(0,pendGrow-3);
+  }
+
+  // Camera follows head
+  camX+=(nx-canvas.width/2-camX)*0.12;
+  camY+=(ny-canvas.height/2-camY)*0.12;
+
+  // Self collision (only tail, skip first 25 segments)
+  if(activePW?.effect!=='ghost'){
+    const R=getR()*1.8;
+    for(let i=28;i<pSegs.length;i++){
+      if(dist2(pSegs[0],pSegs[i])<R*R){
+        dropWormFood(pSegs,'#39ff14');
+        endGame('You hit your own tail!');return;
+      }
+    }
+  }
+
+  // Eat food
+  const eatR=getR()+8;
+  foods=foods.filter(f=>{
+    if(dist2(pSegs[0],f)<(eatR+f.r)**2){
+      snd('eat');
+      addParticles(f.x,f.y,f.data.color,6);
+      gScore+=activePW?.effect==='double'?4:2;
+      pendGrow+=2;
+      updHUD();
+      return false;
+    }
+    return true;
+  });
+
+  // Eat gem → question
+  gems=gems.filter(g=>{
+    if(dist2(pSegs[0],g)<(eatR+g.r)**2){
+      snd('gem');addParticles(g.x,g.y,'#00fff7',12);
+      showQ();return false;
+    }
+    return true;
+  });
+
+  // Collect powerup
+  powerups=powerups.filter(p=>{
+    if(dist2(pSegs[0],p)<(eatR+p.r)**2){
+      applyPW(p.type);addParticles(p.x,p.y,p.type.color,10);
+      return false;
+    }
+    return true;
+  });
+
+  // Player collision with enemies — SHRINK not game over!
+  // Player has invincibility frames after being hit
+  if(pInvincible>0){pInvincible-=dt;} 
+  let hitThisFrame=false;
+  for(let ei=enemies.length-1;ei>=0&&!hitThisFrame;ei--){
+    const en=enemies[ei];
+    if(!enemies[ei])continue;
+    // Player head hits enemy body → player SHRINKS, drops food
+    for(let i=3;i<en.segs.length&&!hitThisFrame;i++){
+      if(dist2(pSegs[0],en.segs[i])<(getR()+en.r-2)**2){
+        if(activePW?.effect!=='ghost'&&pInvincible<=0){
+          shrinkPlayer();
+          hitThisFrame=true;
+        }
+      }
+    }
+    // Player head vs enemy head → smaller shrinks
+    if(!hitThisFrame&&dist2(pSegs[0],en.segs[0])<(getR()+en.r+2)**2){
+      if(activePW?.effect!=='ghost'&&pInvincible<=0){
+        if(pSegs.length<=en.segs.length){
+          shrinkPlayer();hitThisFrame=true;
+        } else {
+          // Player wins head-on, enemy dies into food
+          dropWormFood(en.segs,`hsl(${en.hue},90%,55%)`);
+          killEnemy(en,true);hitThisFrame=true;
+        }
+      }
+    }
+    // Enemy head hits player body → enemy dies into food
+    if(!hitThisFrame){
+      for(let i=4;i<pSegs.length&&!hitThisFrame;i++){
+        if(dist2(en.segs[0],pSegs[i])<(en.r+getR()-2)**2){
+          dropWormFood(en.segs,`hsl(${en.hue},90%,55%)`);
+          killEnemy(en,true);hitThisFrame=true;
+        }
+      }
+    }
+  }
+
+  document.getElementById('gcL').textContent=pSegs.length;
+}
+
+function getR(){return Math.min(pBaseRadius+pSegs.length*.04,18);}
+function dist2(a,b){const dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy;}
+
+// Drop food pellets along a dead worm's body
+function dropWormFood(segs, glowColor){
+  segs.forEach((s,i)=>{
+    if(i%2===0){
+      foods.push({
+        x:s.x+(Math.random()-.5)*10,
+        y:s.y+(Math.random()-.5)*10,
+        r:6+Math.random()*5,
+        data:FOOD_DATA[Math.floor(Math.random()*FOOD_DATA.length)],
+        pulse:Math.random()*Math.PI*2
+      });
+    }
+  });
+  addParticles(segs[0].x,segs[0].y,glowColor,20);
+}
+
+// Shrink player — drop half body as food, give invincibility frames
+function shrinkPlayer(){
+  if(pSegs.length<=8){
+    // Too small — game over
+    dropWormFood(pSegs,'#39ff14');
+    endGame('Your worm was too small to survive!');
+    return;
+  }
+  snd('bad');
+  pFlash=800; // flash red for 800ms
+  pInvincible=2500; // 2.5s invincible after hit
+  // Drop back half as food
+  const cutPoint=Math.floor(pSegs.length*0.5);
+  const dropped=pSegs.splice(cutPoint);
+  dropped.forEach((s,i)=>{
+    if(i%2===0) foods.push({x:s.x,y:s.y,r:5+Math.random()*4,data:FOOD_DATA[Math.floor(Math.random()*FOOD_DATA.length)],pulse:0});
+  });
+  addParticles(pSegs[pSegs.length-1].x,pSegs[pSegs.length-1].y,'#ff6a00',14);
+  updHUD();
+}
+
+function killEnemy(en,playerKill=false){
+  // Enemy always becomes food when killed
+  dropWormFood(en.segs,`hsl(${en.hue},90%,60%)`);
+  if(playerKill){
+    gScore+=Math.max(5,Math.floor(en.segs.length/2));
+    pendGrow+=5;
+    updHUD();snd('ok');
+  }
+  const idx=enemies.indexOf(en);
+  if(idx>=0)enemies.splice(idx,1);
+  setTimeout(()=>{if(gRun)spawnEnemy(1);},2500);
+}
+
+// ─── UPDATE ENEMIES (AI) ───
+function updateEnemies(dt){
+  enemies.forEach(en=>{
+    en.turnTimer-=dt;
+    // Simple AI: seek food, avoid player head if smaller
+    if(en.turnTimer<=0){
+      en.turnTimer=300+Math.random()*400;
+      // Find nearest food
+      let nearestF=null,nearestFD=Infinity;
+      foods.forEach(f=>{const d=dist2(en.segs[0],f);if(d<nearestFD){nearestFD=d;nearestF=f;}});
+      if(nearestF && nearestFD<90000){
+        en.targetAngle=Math.atan2(nearestF.y-en.segs[0].y,nearestF.x-en.segs[0].x);
+      } else {
+        en.targetAngle+=( Math.random()-.5)*1.2;
+      }
+      // Flee player head if enemy is smaller
+      const dpx=pSegs[0].x-en.segs[0].x,dpy=pSegs[0].y-en.segs[0].y;
+      if(en.segs.length<pSegs.length && dpx*dpx+dpy*dpy<40000){
+        en.targetAngle=Math.atan2(-dpy,-dpx)+(.2*Math.random()-.1);
+      }
+    }
+    let da=en.targetAngle-en.angle;
+    while(da>Math.PI)da-=Math.PI*2;
+    while(da<-Math.PI)da+=Math.PI*2;
+    en.angle+=da*Math.min(1,0.08*(dt/16)*5);
+
+    // Enemy speed also scales gradually with game time/score
+    const eSpeedScale = gScore<20?1.0 : gScore<50?1.15 : gScore<100?1.3 : gScore<180?1.45 : 1.6;
+    const spd=en.speed*eSpeedScale*(dt/16);
+    const head=en.segs[0];
+    let nx=head.x+Math.cos(en.angle)*spd;
+    let ny=head.y+Math.sin(en.angle)*spd;
+    nx=((nx%WW)+WW)%WW;
+    ny=((ny%WH)+WH)%WH;
+
+    for(let i=en.segs.length-1;i>0;i--){
+      const prev=en.segs[i-1],curr=en.segs[i];
+      const dx=prev.x-curr.x,dy=prev.y-curr.y;
+      const d=Math.hypot(dx,dy);
+      if(d>GS){curr.x+=dx/d*(d-GS);curr.y+=dy/d*(d-GS);}
+    }
+    en.segs[0]={x:nx,y:ny};
+
+    // Enemy eats food
+    foods=foods.filter(f=>{
+      if(dist2(en.segs[0],f)<(en.r+f.r)**2){
+        en.segs.push({...en.segs[en.segs.length-1]});
+        return false;
+      }
+      return true;
+    });
+
+    // Enemy vs enemy: head hits body → that enemy dies into food
+    enemies.forEach(other=>{
+      if(other===en||!enemies.includes(en))return;
+      // en head hits other body
+      for(let i=4;i<other.segs.length;i++){
+        if(dist2(en.segs[0],other.segs[i])<(en.r+other.r-2)**2){
+          dropWormFood(en.segs,`hsl(${en.hue},90%,55%)`);
+          const idx=enemies.indexOf(en);if(idx>=0)enemies.splice(idx,1);
+          setTimeout(()=>{if(gRun)spawnEnemy(1);},2500);
+          return;
+        }
+      }
+      // Head-on between enemies → smaller dies into food
+      if(dist2(en.segs[0],other.segs[0])<(en.r+other.r+2)**2){
+        const loser=en.segs.length<=other.segs.length?en:other;
+        dropWormFood(loser.segs,`hsl(${loser.hue},90%,55%)`);
+        const idx=enemies.indexOf(loser);if(idx>=0){enemies.splice(idx,1);setTimeout(()=>{if(gRun)spawnEnemy(1);},2500);}
+      }
+    });
+  });
+
+  if(enemies.length<4)spawnEnemy(1);
+}
+
+// ─── PARTICLES ───
+function addParticles(wx,wy,color,n=8){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*4;
+    particles.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,color,r:2+Math.random()*3});
+  }
+}
+function updateParticles(dt){
+  const f=dt/16;
+  particles=particles.filter(p=>{p.x+=p.vx*f;p.y+=p.vy*f;p.life-=.045*f;return p.life>0;});
+}
+
+// ─── MAINTAIN ITEM COUNTS ───
+function maintainItems(){
+  while(foods.length<60)spawnFood();
+  while(gems.length<4)spawnGem();
+  while(powerups.length<2)spawnPowerup();
+}
+
+// ─── DRAW ───
+const COLORS=['#39ff14','#00fff7','#ffae00','#ff2d78','#a060ff'];
+function drawGame(){
+  const canvas=document.getElementById('gameCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const t=Date.now();
+
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle='#04060f';
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(0,60,130,.18)';ctx.lineWidth=.6;
+  const gSize=50;
+  const offX=(-camX)%gSize,offY=(-camY)%gSize;
+  for(let x=offX;x<W;x+=gSize){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=offY;y<H;y+=gSize){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // World border
+  const bx=0-camX,by=0-camY,bw=WW,bh=WH;
+  ctx.strokeStyle='rgba(0,150,255,.4)';ctx.lineWidth=3;
+  ctx.strokeRect(bx,by,bw,bh);
+  ctx.strokeStyle='rgba(0,100,200,.15)';ctx.lineWidth=20;
+  ctx.strokeRect(bx,by,bw,bh);
+
+  // Particles (world space)
+  particles.forEach(p=>{
+    const sx=p.x-camX,sy=p.y-camY;
+    if(sx<-20||sx>W+20||sy<-20||sy>H+20)return;
+    ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(sx,sy,p.r*p.life,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  // Food
+  foods.forEach(f=>{
+    const sx=f.x-camX,sy=f.y-camY;
+    if(sx<-30||sx>W+30||sy<-30||sy>H+30)return;
+    f.pulse+=0.08;
+    const pulse=1+Math.sin(f.pulse)*0.15;
+    // Glow ring
+    ctx.shadowColor=f.data.color;ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(sx,sy,f.r*pulse,0,Math.PI*2);
+    ctx.fillStyle=f.data.color+'aa';ctx.fill();
+    ctx.shadowBlur=0;
+    // Emoji
+    ctx.font=`${Math.floor(f.r*1.9)}px serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(f.data.emoji,sx,sy);
+  });
+
+  // Gems 💎
+  gems.forEach(g=>{
+    const sx=g.x-camX,sy=g.y-camY;
+    if(sx<-40||sx>W+40||sy<-40||sy>H+40)return;
+    g.angle+=0.04;g.pulse+=0.06;
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(g.angle);
+    ctx.shadowColor='#00fff7';ctx.shadowBlur=20+Math.sin(g.pulse)*8;
+    ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('💎',0,0);
+    ctx.shadowBlur=0;ctx.restore();
+    // ? badge
+    ctx.fillStyle='rgba(0,255,247,.9)';
+    ctx.font='bold 10px sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('?',sx,sy-18);
+  });
+
+  // Powerups ⚡
+  powerups.forEach(p=>{
+    const sx=p.x-camX,sy=p.y-camY;
+    if(sx<-40||sx>W+40||sy<-40||sy>H+40)return;
+    p.pulse+=0.07;
+    const s=1+Math.sin(p.pulse)*0.2;
+    ctx.save();ctx.translate(sx,sy);ctx.scale(s,s);
+    ctx.shadowColor=p.type.color;ctx.shadowBlur=16;
+    ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(p.type.icon,0,0);
+    ctx.shadowBlur=0;ctx.restore();
+  });
+
+  // Enemy worms
+  enemies.forEach(en=>{
+    drawWorm(ctx,en.segs,en.r,en.hue,false,en.angle);
+  });
+
+  // Player worm (always on top)
+  drawWorm(ctx,pSegs,getR(),140,true,pAngle);
+
+  // Minimap
+  drawMinimap(ctx,W,H);
+
+  // HUD overlay
+  ctx.fillStyle='rgba(0,0,0,.5)';
+  ctx.fillRect(0,0,W,22);
+  ctx.fillStyle='rgba(0,200,255,.9)';
+  ctx.font='bold 12px "Segoe UI",sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(`⭐ ${gScore}`,8,11);
+  ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,230,0,.9)';
+  const spdLvl = gScore<20?1 : gScore<50?2 : gScore<100?3 : gScore<180?4 : 5;
+  ctx.fillText(`🐛 ${pSegs.length}  ⚡Lv.${spdLvl}`,W/2,11);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(57,255,20,.9)';
+  ctx.fillText(`Rivals: ${enemies.length}`,W-8,11);
+
+  // Boost bar
+  if(pBoostFuel<pBoostMax){
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(4,H-8,100,5);
+    ctx.fillStyle=pBoostFuel<30?'#ff2d78':'#ffe600';
+    ctx.fillRect(4,H-8,pBoostFuel,5);
+  }
+}
+
+function drawWorm(ctx,segs,r,hue,isPlayer,angle){
+  if(!segs||segs.length<2)return;
+  const t=Date.now()/300;
+
+  // Draw body segments back to front
+  for(let i=segs.length-1;i>=0;i--){
+    const sx=segs[i].x-camX,sy=segs[i].y-camY;
+    const W=ctx.canvas.width,H=ctx.canvas.height;
+    if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
+
+    const isHead=i===0;
+    const ratio=1-i/segs.length;
+    const segR=isHead?r:Math.max(4,r*(0.6+ratio*0.4));
+
+    let fillColor,glowColor,glowBlur;
+    if(isPlayer){
+      const hShift=(i*6+t*20)%360;
+      fillColor=`hsl(${hShift},100%,55%)`;
+      glowColor=`hsl(${hShift},100%,65%)`;
+      glowBlur=isHead?16:8;
+    } else {
+      fillColor=`hsl(${hue},90%,${isHead?58:45}%)`;
+      glowColor=`hsl(${hue},100%,60%)`;
+      glowBlur=isHead?12:4;
+    }
+
+    ctx.shadowColor=glowColor;ctx.shadowBlur=glowBlur;
+    const g=ctx.createRadialGradient(sx-segR*.3,sy-segR*.3,segR*.1,sx,sy,segR);
+    let stopColor0;
+    if(isPlayer){stopColor0='#aaff88';}
+    else{stopColor0=fillColor.replace('hsl(','hsla(').replace(')',',0.9)');}
+    g.addColorStop(0,stopColor0);
+    g.addColorStop(1,fillColor);
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.arc(sx,sy,segR,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+
+    if(isHead){
+      // Flash red when hit, blink when invincible
+      if(isPlayer){
+        if(pFlash>0&&Math.floor(Date.now()/80)%2===0){
+          ctx.shadowColor='#ff2020';ctx.shadowBlur=28;
+        }
+        if(pInvincible>0&&pFlash<=0){
+          ctx.globalAlpha=Math.floor(Date.now()/120)%2===0?0.35:1;
+        }
+      }
+      // Eyes
+      const ex=Math.cos(angle)*segR*.55,ey=Math.sin(angle)*segR*.55;
+      const perpX=-Math.sin(angle)*segR*.35,perpY=Math.cos(angle)*segR*.35;
+      [[ex+perpX,ey+perpY],[ex-perpX,ey-perpY]].forEach(([ox,oy])=>{
+        ctx.fillStyle='#fff';
+        ctx.beginPath();ctx.arc(sx+ox,sy+oy,segR*.35,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111';
+        ctx.beginPath();ctx.arc(sx+ox+ex*.1,sy+oy+ey*.1,segR*.18,0,Math.PI*2);ctx.fill();
+      });
+      // Player crown
+      if(isPlayer){
+        ctx.globalAlpha=1;
+        ctx.fillStyle='#ffe600';
+        ctx.font=`${segR}px serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+        ctx.fillText('⭐',sx,sy-segR*.9);
+      }
+      // Boost trail
+      if(isPlayer&&pBoost){
+        ctx.shadowColor='#ffe600';ctx.shadowBlur=20;
+        ctx.fillStyle='rgba(255,200,0,.6)';
+        ctx.beginPath();
+        const tx=sx-Math.cos(angle)*segR*2,ty=sy-Math.sin(angle)*segR*2;
+        ctx.arc(tx,ty,segR*.6,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;
+      }
+    }
+  }
+}
+
+function drawMinimap(ctx,W,H){
+  const mW=80,mH=60,mX=W-mW-8,mY=8;
+  ctx.fillStyle='rgba(0,0,0,.55)';
+  ctx.fillRect(mX-2,mY-2,mW+4,mH+4);
+  ctx.strokeStyle='rgba(0,150,200,.4)';ctx.lineWidth=1;
+  ctx.strokeRect(mX,mY,mW,mH);
+  const sx=mW/WW,sy=mH/WH;
+  // Foods
+  ctx.fillStyle='rgba(80,200,80,.6)';
+  foods.forEach(f=>{ctx.fillRect(mX+f.x*sx-1,mY+f.y*sy-1,2,2);});
+  // Enemies
+  ctx.fillStyle='rgba(255,80,80,.8)';
+  enemies.forEach(en=>{
+    const ex=mX+en.segs[0].x*sx,ey=mY+en.segs[0].y*sy;
+    ctx.beginPath();ctx.arc(ex,ey,2.5,0,Math.PI*2);ctx.fill();
+  });
+  // Player
+  ctx.fillStyle='#39ff14';
+  const px=mX+pSegs[0].x*sx,py=mY+pSegs[0].y*sy;
+  ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fill();
+}
+
+function updHUD(){
+  document.getElementById('gcS').textContent=gScore;
+  document.getElementById('gcL').textContent=pSegs.length;
+}
+
+// ─── QUESTION ───
+let curQ=null;
+function showQ(){
+  qActive=true;
+  curQ=getQ();
+  document.getElementById('mQ').textContent=curQ.q;
+  const cont=document.getElementById('mO');cont.innerHTML='';
+  curQ.o.forEach((op,i)=>{
+    const b=document.createElement('button');b.className='qob';b.textContent=op;
+    b.onclick=()=>ansQ(i,b);cont.appendChild(b);
+  });
+  document.getElementById('mF').textContent='';
+  document.getElementById('mF').className='fb';
+  document.getElementById('mCont').style.display='none';
+  document.getElementById('qModal').style.display='flex';
+}
+function ansQ(idx,btn){
+  document.querySelectorAll('.qob').forEach(b=>b.style.pointerEvents='none');
+  const fbEl=document.getElementById('mF');
+  const okMsgs=['🎉 Great!','⭐ Awesome!','✅ Correct!','🏆 Perfect!','💪 Excellent!'];
+  if(idx===curQ.a){
+    btn.classList.add('ok');
+    fbEl.textContent=okMsgs[Math.floor(Math.random()*okMsgs.length)];
+    fbEl.className='fb ok';
+    gScore+=10;pendGrow+=8;updHUD();snd('ok');
+    spawnGem();
+  } else {
+    btn.classList.add('no');
+    document.querySelectorAll('.qob')[curQ.a].classList.add('ok');
+    fbEl.textContent='❌ False! Correct: "'+curQ.o[curQ.a]+'"';
+    fbEl.className='fb no';
+    snd('bad');
+    // Shrink worm a bit
+    if(pSegs.length>10)pSegs.splice(-6,6);
+    spawnGem();
+  }
+  document.getElementById('mCont').style.display='block';
+}
+function closeQ(){document.getElementById('qModal').style.display='none';qActive=false;}
+
+// ─── GAME OVER ───
+function endGame(msg=''){
+  gRun=false;snd('die');
+  document.getElementById('qModal').style.display='none';
+  qActive=false;
+  if(gScore>AS.gameBest){AS.gameBest=gScore;saveAS();updSbar();}
+  document.getElementById('goS').textContent=gScore;
+  document.getElementById('goMsg').textContent=msg||'';
+  document.getElementById('gcB').textContent=AS.gameBest;
+  document.getElementById('goModal').style.display='flex';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  QUIZ ENGINE — 7 QUESTION TYPES, BUG-FREE
+// ═══════════════════════════════════════════════════════════════
+const QZ=[
+  // 1. MULTIPLE CHOICE
+  {type:'mc',label:'Multiple Choice',
+   q:"What is the generic structure of Analytical Exposition?",
+   o:["Orientation → Events → Coda","Thesis → Arguments → Reiteration","Identification → Description → Evaluation","Issue → Arguments → Recommendation"],
+   a:1,ex:"Analytical Exposition = Thesis → Arguments → Reiteration."},
+
+  // 2. TRUE/FALSE
+  {type:'tf',label:'True / False',
+   q:"Analytical Exposition presents BOTH sides of an argument equally.",
+   o:["True","False"],a:1,
+   ex:"FALSE — It is one-sided, supporting only the writer's position."},
+
+  // 3. MATCHING
+  {type:'match',label:'Matching',
+   q:"Match each cohesive device to its FUNCTION:",
+   li:["Therefore","Moreover","However","For instance"],
+   ri:["Contrast","Causality/Result","Addition","Example"],
+   cp:[[0,1],[1,2],[2,0],[3,3]],
+   ex:"Connectives organise arguments logically in Analytical Exposition."},
+
+  // 4. CLOZE / FILL IN THE BLANK
+  {type:'cloze',label:'Fill in the Blank',
+   q:"Complete the sentence: 'An Analytical Exposition text aims to ___ the reader that an issue is important by presenting supporting ___.'",
+   blanks:["persuade","arguments"],
+   opts:[["convince","persuade","entertain","describe"],["evidence","arguments","stories","questions"]],
+   ex:"The two key words are 'persuade' and 'arguments' — the core of Analytical Exposition."},
+
+  // 5. MULTIPLE CHOICE COMPLEX (multiple correct answers)
+  {type:'mcc',label:'Multiple Choice Complex',
+   q:"Which of the following are Language Features of Analytical Exposition? (Select ALL that apply)",
+   o:["Simple Present Tense","Past Narrative Tense","Modal Verbs (must, should)","Cohesive Devices","First-person point of view only"],
+   correct:[0,2,3],
+   ex:"Analytical Exposition uses Simple Present, Modal Verbs, and Cohesive Devices. It can use various viewpoints."},
+
+  // 6. SHORT ANSWER
+  {type:'short',label:'Short Answer',
+   q:"What is the function of the REITERATION paragraph in Analytical Exposition?",
+   keywords:["restate","thesis","summarise","summary","reinforce","conclude","conclusion"],
+   modelAns:"To restate the thesis and summarise the key arguments, reinforcing the writer's position.",
+   ex:"Reiteration = restate thesis + summarise arguments (no new information)."},
+
+  // 7. DRAG AND DROP (ordering)
+  {type:'drag',label:'Drag & Drop — Order',
+   q:"Drag to arrange the parts of an Analytical Exposition in the correct order (1 = first):",
+   items:["Reiteration","Thesis","Second Argument","First Argument"],
+   correct:[1,3,2,0],
+   ex:"Correct order: Thesis → Arguments (1st, 2nd, etc.) → Reiteration."},
+
+  // 8. TRUE/FALSE STATEMENT SET
+  {type:'tfset',label:'True / False Statements',
+   q:"Decide whether each statement about Analytical Exposition is TRUE or FALSE:",
+   stmts:[
+     {s:"An Analytical Exposition is one-sided.",a:true},
+     {s:"The Reiteration introduces new evidence.",a:false},
+     {s:"Simple Present Tense is the main tense used.",a:true},
+     {s:"Analytical Exposition and Discussion texts have the same purpose.",a:false},
+   ],
+   ex:"Review: one-sided ✅, Reiteration = no new ideas ✅, Simple Present ✅, Exposition ≠ Discussion ✅"},
+
+  // 9. MC — harder
+  {type:'mc',label:'Multiple Choice',
+   q:"'It is widely believed that deforestation accelerates climate change.' What grammatical feature does this sentence demonstrate?",
+   o:["Active voice with first person","Impersonal passive construction","Nominalisation","Modal verb for obligation"],
+   a:1,ex:"'It is believed' = impersonal passive — a key language feature in Analytical Exposition for objectivity."},
+
+  // 10. MATCHING 2
+  {type:'match',label:'Matching',
+   q:"Match each part of the Analytical Exposition to its DESCRIPTION:",
+   li:["Thesis","Argument","Reiteration","Evidence"],
+   ri:["Data or facts that support a claim","States the writer's position","Restates the thesis at the end","A reason supporting the thesis"],
+   cp:[[0,1],[1,3],[2,2],[3,0]],
+   ex:"Each structural part has a specific, distinct role in the text."},
+
+  // 11. CLOZE 2
+  {type:'cloze',label:'Fill in the Blank',
+   q:"Complete: 'The text uses ___ present tense and ___ devices like furthermore and moreover to connect arguments.'",
+   blanks:["simple","cohesive"],
+   opts:[["simple","past","perfect","future"],["cohesive","personal","random","poetic"]],
+   ex:"Simple present tense + cohesive devices are defining language features."},
+
+  // 12. DRAG — harder
+  {type:'drag',label:'Drag & Drop — Order',
+   q:"Order these sentences to build a correct Analytical Exposition paragraph:",
+   items:[
+     "In conclusion, social media is harmful to teenagers.",
+     "Social media poses a serious threat to teenagers' wellbeing.",
+     "Furthermore, cyberbullying causes emotional distress.",
+     "First, studies show it increases anxiety and depression.",
+   ],
+   correct:[1,3,2,0],
+   ex:"Order: Thesis → Argument 1 → Argument 2 → Reiteration."},
+
+  // 13. MCC 2
+  {type:'mcc',label:'Multiple Choice Complex',
+   q:"Which sentences could be THESIS statements in an Analytical Exposition? (Select ALL that apply)",
+   o:["Once upon a time, there was a student.","Climate change is the most urgent threat facing humanity today.","There are two sides to the social media debate.","Excessive screen time is harmful to students' academic performance.","How do you feel about plastic pollution?"],
+   correct:[1,3],
+   ex:"A thesis states a clear, debatable position — not a narrative, a balanced view, or a question."},
+
+  // 14. SHORT ANSWER 2
+  {type:'short',label:'Short Answer',
+   q:"Name TWO cohesive devices used to signal ADDITION in an Analytical Exposition.",
+   keywords:["furthermore","moreover","addition","besides","also","additionally"],
+   modelAns:"Furthermore / Moreover / In addition / Besides / Additionally",
+   ex:"Addition connectives: furthermore, moreover, in addition, besides, also, additionally."},
+
+  // 15. TRUE/FALSE SET 2
+  {type:'tfset',label:'True / False Statements',
+   q:"True or False for each language feature statement:",
+   stmts:[
+     {s:"Modal verbs like 'must' and 'should' are used in Analytical Exposition.",a:true},
+     {s:"Nominalisation turns nouns into verbs.",a:false},
+     {s:"Passive voice makes arguments sound more objective.",a:true},
+     {s:"Analytical Exposition always uses first-person ('I think').",a:false},
+   ],
+   ex:"Modal verbs ✅, Nominalisation = verbs→nouns ✅, Passive = objective ✅, not always first-person ✅"},
+];
+
+let qzIdx=0,qzAns=[],qzDone=false;
+// Matching state
+let mLSel=null,mRSel=null,mDone=false,mPairs={};
+// MCC state
+let mccSelected=new Set();
+// Drag state
+let dragItems=[],dragOrder=[];
+// TF set state
+let tfSetAns={};
+// Cloze state
+let clozeAns=[];
+
+function initQuiz(){
+  qzIdx=0;qzAns=[];qzDone=false;
+  resetQState();
+  renderQz();
+}
+
+function resetQState(){
+  mLSel=null;mRSel=null;mDone=false;mPairs={};
+  mccSelected=new Set();
+  dragItems=[];dragOrder=[];
+  tfSetAns={};clozeAns=[];
+}
+
+function renderQz(){
+  const cont=document.getElementById('qzCont');
+  if(qzDone){showQzScore(cont);return;}
+  resetQState();
+  const q=QZ[qzIdx];
+  const pct=Math.round(qzIdx/QZ.length*100);
+
+  let typeColor='#00fff7';
+  if(q.type==='tf'||q.type==='tfset')typeColor='#ffe600';
+  else if(q.type==='match')typeColor='#ff80ff';
+  else if(q.type==='drag')typeColor='#ff6a00';
+  else if(q.type==='mcc')typeColor='#80ff80';
+  else if(q.type==='short')typeColor='#80c0ff';
+  else if(q.type==='cloze')typeColor='#ffaa40';
+
+  let html=`<div style="padding:.4rem .9rem 0;">
+    <div class="qprog"><div class="qprogf" style="width:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.72rem;color:#506080;padding:.15rem .1rem .4rem;">
+      <span>Q ${qzIdx+1} / ${QZ.length}</span>
+      <span>✅ ${qzAns.filter(a=>a).length} / ${qzIdx}</span>
+    </div>
+  </div>
+  <div class="qqc">
+    <div class="qtb" style="background:${typeColor}22;border-color:${typeColor};color:${typeColor};">${q.label}</div>
+    <h3>${q.q}</h3>`;
+
+  // ── Render by type ──
+  if(q.type==='mc'){
+    html+=`<div class="qo2" id="qBody">`;
+    q.o.forEach((o,i)=>{html+=`<button class="qob2" id="qo${i}" onclick="selMC(${i})">${String.fromCharCode(65+i)}. ${o}</button>`;});
+    html+=`</div>`;
+
+  }else if(q.type==='tf'){
+    html+=`<div class="qo2" id="qBody" style="flex-direction:row;gap:1rem;justify-content:center;">`;
+    html+=`<button class="qob2" id="qo0" onclick="selMC(0)" style="flex:1;text-align:center;font-size:1rem;">✅ TRUE</button>`;
+    html+=`<button class="qob2" id="qo1" onclick="selMC(1)" style="flex:1;text-align:center;font-size:1rem;">❌ FALSE</button>`;
+    html+=`</div>`;
+
+  }else if(q.type==='match'){
+    // Shuffle right items for display (Fisher-Yates)
+    const shuffled=[...q.ri];
+    for(let si=shuffled.length-1;si>0;si--){const sj=Math.floor(Math.random()*(si+1));[shuffled[si],shuffled[sj]]=[shuffled[sj],shuffled[si]];}
+    // Build a map: shuffled display index → original right index
+    window._matchShuffleMap=shuffled.map(item=>q.ri.indexOf(item));
+    html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.7rem;" id="qBody">
+      <div style="font-size:.7rem;color:var(--nc2);text-align:center;margin-bottom:.2rem;">Terms</div>
+      <div style="font-size:.7rem;color:#ff80ff;text-align:center;margin-bottom:.2rem;">Meanings</div>`;
+    q.li.forEach((item,i)=>{
+      html+=`<div class="mi left-i" id="li${i}" onclick="selMatch('l',${i})" style="background:rgba(0,100,200,.25);">${item}</div>`;
+    });
+    shuffled.forEach((item,i)=>{
+      html+=`<div class="mi right-i" id="ri${i}" onclick="selMatch('r',${i})" style="background:rgba(150,0,200,.2);">${item}</div>`;
+    });
+    html+=`</div>`;
+
+  }else if(q.type==='cloze'){
+    clozeAns=new Array(q.blanks.length).fill(-1);
+    html+=`<div id="qBody" style="margin-top:.5rem;">`;
+    q.opts.forEach((opts,bi)=>{
+      html+=`<div style="margin-bottom:.7rem;"><div style="font-size:.75rem;color:#80a0c0;margin-bottom:.3rem;">Blank ${bi+1}:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.35rem;">`;
+      opts.forEach((opt,oi)=>{
+        html+=`<button class="qob2" id="cl${bi}_${oi}" onclick="selCloze(${bi},${oi},this)" style="flex:1;min-width:80px;text-align:center;">${opt}</button>`;
+      });
+      html+=`</div></div>`;
+    });
+    html+=`</div>`;
+
+  }else if(q.type==='mcc'){
+    mccSelected=new Set();
+    html+=`<div style="font-size:.72rem;color:#80c080;margin-bottom:.4rem;">Select ALL correct answers, then click Submit.</div>
+      <div class="qo2" id="qBody">`;
+    q.o.forEach((o,i)=>{html+=`<button class="qob2" id="qo${i}" onclick="toggleMCC(${i},this)">${String.fromCharCode(65+i)}. ${o}</button>`;});
+    html+=`</div>
+      <button class="bq" id="mccSubmit" onclick="submitMCC()" style="margin-top:.6rem;width:100%;">Submit Answers</button>`;
+
+  }else if(q.type==='short'){
+    html+=`<div id="qBody" style="margin-top:.6rem;">
+      <textarea id="shortAns" style="width:100%;background:rgba(0,20,50,.6);border:1px solid #1a3a6a;border-radius:10px;color:#c0e0f8;padding:.7rem;font-size:.85rem;min-height:70px;outline:none;resize:vertical;font-family:inherit;" placeholder="Type your answer here..."></textarea>
+      <button class="bq" onclick="submitShort()" style="margin-top:.5rem;width:100%;">Submit Answer</button>
+    </div>`;
+
+  }else if(q.type==='drag'){
+    dragItems=[...q.items];
+    dragOrder=q.items.map((_,i)=>i);
+    html+=`<div style="font-size:.72rem;color:#ff9050;margin-bottom:.4rem;">Tap ▲▼ to reorder items into the correct sequence.</div>
+      <div id="dragList" style="display:flex;flex-direction:column;gap:.4rem;margin-top:.4rem;">`;
+    dragItems.forEach((item,i)=>{
+      html+=`<div class="qob2" id="di${i}" style="display:flex;align-items:center;gap:.5rem;cursor:default;">
+        <div style="color:var(--ny);font-weight:700;min-width:1.2rem;font-size:.9rem;">${i+1}</div>
+        <div style="flex:1;font-size:.82rem;">${item}</div>
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <button onclick="dragMove(${i},-1)" style="background:rgba(0,150,200,.3);border:1px solid #1a5a8a;border-radius:5px;color:#80c8e8;padding:2px 6px;cursor:pointer;font-size:.75rem;" ${i===0?'disabled':''}>▲</button>
+          <button onclick="dragMove(${i},1)" style="background:rgba(0,150,200,.3);border:1px solid #1a5a8a;border-radius:5px;color:#80c8e8;padding:2px 6px;cursor:pointer;font-size:.75rem;" ${i===dragItems.length-1?'disabled':''}>▼</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>
+      <button class="bq" onclick="submitDrag()" style="margin-top:.6rem;width:100%;">Submit Order</button>`;
+
+  }else if(q.type==='tfset'){
+    tfSetAns={};
+    html+=`<div id="qBody" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.4rem;">`;
+    q.stmts.forEach((stmt,i)=>{
+      html+=`<div style="background:rgba(0,18,50,.6);border:1px solid #1a3068;border-radius:10px;padding:.6rem .8rem;">
+        <div style="font-size:.83rem;color:#c0d8f0;margin-bottom:.4rem;">${i+1}. ${stmt.s}</div>
+        <div style="display:flex;gap:.5rem;">
+          <button id="tfs${i}t" onclick="selTFSet(${i},true)" class="qob2" style="flex:1;text-align:center;">✅ True</button>
+          <button id="tfs${i}f" onclick="selTFSet(${i},false)" class="qob2" style="flex:1;text-align:center;">❌ False</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>
+      <button class="bq" id="tfsetSubmit" onclick="submitTFSet()" style="margin-top:.6rem;width:100%;" disabled>Submit All</button>`;
+  }
+
+  html+=`<div id="qzFb" style="margin-top:.6rem;font-size:.8rem;min-height:.9rem;line-height:1.5;"></div>
+  </div>
+  <div class="qnav"><button class="bq" id="qzNext" onclick="nextQz()" disabled>Next ▶</button></div>`;
+  cont.innerHTML=html;
+}
+
+// ── MC & TF handler ──
+function selMC(i){
+  const q=QZ[qzIdx];
+  document.querySelectorAll('.qob2').forEach(b=>{b.classList.add('lk');b.style.pointerEvents='none';});
+  const btn=document.getElementById('qo'+i);
+  btn?.classList.add('sel');
+  const ok=(i===q.a);
+  qzAns.push(ok);
+  btn?.classList.add(ok?'cok':'cno');
+  if(!ok){document.getElementById('qo'+q.a)?.classList.add('cok');}
+  showQzFb(ok,q.ex);
+  document.getElementById('qzNext').disabled=false;
+  snd(ok?'ok':'bad');
+}
+
+// ── MATCHING handler ──
+function selMatch(side,idx){
+  if(mDone)return;
+  if(side==='l'){
+    document.querySelectorAll('.left-i').forEach(e=>e.classList.remove('sel'));
+    mLSel=idx;
+    document.getElementById('li'+idx)?.classList.add('sel');
+  } else {
+    document.querySelectorAll('.right-i').forEach(e=>e.classList.remove('sel'));
+    mRSel=idx;
+    document.getElementById('ri'+idx)?.classList.add('sel');
+  }
+  if(mLSel!==null&&mRSel!==null){
+    const q=QZ[qzIdx];
+    // Find what correct right index corresponds to this left item
+    // mRSel is the shuffled display index; map it back to original right index
+    const originalRIdx=window._matchShuffleMap?window._matchShuffleMap[mRSel]:mRSel;
+    const correctR=q.cp[mLSel][1];
+    const ok=(originalRIdx===correctR);
+    const lEl=document.getElementById('li'+mLSel);
+    const rEl=document.getElementById('ri'+mRSel);
+    if(ok){
+      lEl?.classList.add('mok');rEl?.classList.add('mok');
+      lEl?.classList.remove('sel');rEl?.classList.remove('sel');
+      lEl&&(lEl.style.pointerEvents='none');
+      rEl&&(rEl.style.pointerEvents='none');
+      mPairs[mLSel]=mRSel;
+      snd('ok');
+      if(Object.keys(mPairs).length>=q.li.length){
+        qzAns.push(true);mDone=true;
+        showQzFb(true,q.ex);
+        document.getElementById('qzNext').disabled=false;
+      }
+    } else {
+      lEl?.classList.add('mno');rEl?.classList.add('mno');
+      setTimeout(()=>{
+        lEl?.classList.remove('mno','sel');
+        rEl?.classList.remove('mno','sel');
+      },500);
+      snd('bad');
+    }
+    mLSel=null;mRSel=null;
+    if(!mDone){document.querySelectorAll('.left-i').forEach(e=>e.classList.remove('sel'));
+    document.querySelectorAll('.right-i').forEach(e=>e.classList.remove('sel'));}
+  }
+}
+
+// ── CLOZE handler ──
+function selCloze(blankIdx,optIdx,btn){
+  // Disable all buttons for this blank
+  const q=QZ[qzIdx];
+  q.opts[blankIdx].forEach((_,oi)=>{
+    const b=document.getElementById(`cl${blankIdx}_${oi}`);
+    if(b){b.style.pointerEvents='none';b.classList.add('lk');}
+  });
+  clozeAns[blankIdx]=optIdx;
+  const correct=q.opts[blankIdx][optIdx]===q.blanks[blankIdx];
+  btn.classList.add(correct?'cok':'cno');
+  if(!correct){
+    // Show correct
+    const correctOi=q.opts[blankIdx].indexOf(q.blanks[blankIdx]);
+    document.getElementById(`cl${blankIdx}_${correctOi}`)?.classList.add('cok');
+  }
+  snd(correct?'ok':'bad');
+  // Check if all blanks answered
+  if(clozeAns.every(a=>a>=0)){
+    const allOk=clozeAns.every((ai,bi)=>q.opts[bi][ai]===q.blanks[bi]);
+    qzAns.push(allOk);
+    showQzFb(allOk,q.ex);
+    document.getElementById('qzNext').disabled=false;
+  }
+}
+
+// ── MCC handler ──
+function toggleMCC(i,btn){
+  if(mccSelected.has(i)){mccSelected.delete(i);btn.classList.remove('sel');}
+  else{mccSelected.add(i);btn.classList.add('sel');}
+}
+function submitMCC(){
+  const q=QZ[qzIdx];
+  document.querySelectorAll('.qob2').forEach(b=>{b.style.pointerEvents='none';b.classList.add('lk');});
+  document.getElementById('mccSubmit')&&(document.getElementById('mccSubmit').style.display='none');
+  const selected=Array.from(mccSelected).sort();
+  const correct=[...q.correct].sort();
+  const ok=JSON.stringify(selected)===JSON.stringify(correct);
+  q.o.forEach((_,i)=>{
+    const btn=document.getElementById('qo'+i);
+    if(q.correct.includes(i))btn?.classList.add('cok');
+    else if(mccSelected.has(i))btn?.classList.add('cno');
+  });
+  qzAns.push(ok);
+  showQzFb(ok,q.ex+` (Correct: ${correct.map(i=>String.fromCharCode(65+i)).join(', ')})`);
+  document.getElementById('qzNext').disabled=false;
+  snd(ok?'ok':'bad');
+}
+
+// ── SHORT ANSWER handler ──
+function submitShort(){
+  const q=QZ[qzIdx];
+  const ans=document.getElementById('shortAns').value.trim().toLowerCase();
+  document.getElementById('shortAns').readOnly=true;
+  document.querySelector('#qBody button').style.display='none';
+  const found=q.keywords.filter(k=>ans.includes(k));
+  const ok=found.length>=2;
+  qzAns.push(ok);
+  showQzFb(ok,`Model answer: "${q.modelAns}"\n${q.ex}`);
+  document.getElementById('qzNext').disabled=false;
+  snd(ok?'ok':'bad');
+}
+
+// ── DRAG handler ──
+function dragMove(i,dir){
+  const j=i+dir;
+  if(j<0||j>=dragItems.length)return;
+  [dragItems[i],dragItems[j]]=[dragItems[j],dragItems[i]];
+  [dragOrder[i],dragOrder[j]]=[dragOrder[j],dragOrder[i]];
+  // Re-render drag list
+  const cont=document.getElementById('dragList');
+  if(!cont)return;
+  cont.innerHTML='';
+  dragItems.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.className='qob2';div.id='di'+idx;
+    div.style.cssText='display:flex;align-items:center;gap:.5rem;cursor:default;';
+    div.innerHTML=`<div style="color:var(--ny);font-weight:700;min-width:1.2rem;font-size:.9rem;">${idx+1}</div>
+      <div style="flex:1;font-size:.82rem;">${item}</div>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <button onclick="dragMove(${idx},-1)" style="background:rgba(0,150,200,.3);border:1px solid #1a5a8a;border-radius:5px;color:#80c8e8;padding:2px 6px;cursor:pointer;font-size:.75rem;" ${idx===0?'disabled':''}>▲</button>
+        <button onclick="dragMove(${idx},1)" style="background:rgba(0,150,200,.3);border:1px solid #1a5a8a;border-radius:5px;color:#80c8e8;padding:2px 6px;cursor:pointer;font-size:.75rem;" ${idx===dragItems.length-1?'disabled':''}>▼</button>
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+function submitDrag(){
+  const q=QZ[qzIdx];
+  // Check: dragOrder[i] should equal q.correct[i]
+  const ok=dragOrder.every((v,i)=>v===q.correct[i]);
+  // Disable buttons
+  document.querySelectorAll('#dragList button').forEach(b=>b.disabled=true);
+  document.querySelector('.bq[onclick="submitDrag()"]')&&(document.querySelector('.bq[onclick="submitDrag()"]').style.display='none');
+  // Show correct order hint
+  const correctLabels=q.correct.map(i=>q.items[i]);
+  qzAns.push(ok);
+  showQzFb(ok,`Correct order: ${correctLabels.map((l,i)=>`${i+1}. ${l}`).join(' → ')}\n${q.ex}`);
+  document.getElementById('qzNext').disabled=false;
+  snd(ok?'ok':'bad');
+}
+
+// ── TF SET handler ──
+function selTFSet(i,val){
+  tfSetAns[i]=val;
+  const btn=document.getElementById('tfs'+i+(val?'t':'f'));
+  const otherBtn=document.getElementById('tfs'+i+(!val?'t':'f'));
+  btn?.classList.add('sel');
+  otherBtn?.classList.remove('sel');
+  // Enable submit if all answered
+  if(Object.keys(tfSetAns).length>=QZ[qzIdx].stmts.length){
+    document.getElementById('tfsetSubmit').disabled=false;
+  }
+  snd('click');
+}
+function submitTFSet(){
+  const q=QZ[qzIdx];
+  document.getElementById('tfsetSubmit').style.display='none';
+  let allOk=true;
+  q.stmts.forEach((stmt,i)=>{
+    const userAns=tfSetAns[i];
+    const ok=(userAns===stmt.a);
+    if(!ok)allOk=false;
+    const tBtn=document.getElementById('tfs'+i+'t');
+    const fBtn=document.getElementById('tfs'+i+'f');
+    [tBtn,fBtn].forEach(b=>{if(b){b.style.pointerEvents='none';b.classList.add('lk');}});
+    if(stmt.a){tBtn?.classList.add('cok');if(!userAns)fBtn?.classList.add('cno');}
+    else{fBtn?.classList.add('cok');if(userAns)tBtn?.classList.add('cno');}
+  });
+  qzAns.push(allOk);
+  showQzFb(allOk,q.ex);
+  document.getElementById('qzNext').disabled=false;
+  snd(allOk?'ok':'bad');
+}
+
+function showQzFb(ok,ex){
+  const fb=document.getElementById('qzFb');
+  if(!fb)return;
+  const msgs=['🎉 Great!','⭐ Awesome!','✅ Correct!','💪 Excellent!'];
+  const prefix=ok?msgs[Math.floor(Math.random()*msgs.length)]:'❌ Not quite!';
+  fb.innerHTML=`<span style="color:${ok?'#39ff14':'#ff6060'};font-weight:700;">${prefix}</span> <span style="color:#8090a8;">💡 ${ex}</span>`;
+}
+
+function nextQz(){
+  if(qzIdx<QZ.length-1){qzIdx++;renderQz();}
+  else{qzDone=true;showQzScore(document.getElementById('qzCont'));}
+}
+
+function showQzScore(cont){
+  const cor=qzAns.filter(a=>a).length,tot=QZ.length;
+  const pct=Math.round(cor/tot*100);
+  AS.quizScore=pct;saveAS();updSbar();
+  let grade,color,msg;
+  if(pct>=90){grade='A';color='var(--nc)';msg='Outstanding! You have mastered Analytical Exposition!';}
+  else if(pct>=75){grade='B';color='var(--nc2)';msg='Great work! You understand most key concepts.';}
+  else if(pct>=60){grade='C';color='var(--ny)';msg='Good effort! Review the lesson material to improve.';}
+  else{grade='D';color='var(--np)';msg='Keep practising! Revisit the lesson and try again.';}
+  cont.innerHTML=`<div class="sc">
+    <div style="font-size:1.1rem;font-weight:700;color:#d8eeff;">Quiz Complete! 🎉</div>
+    <div class="scc"><div class="scn" style="color:${color}">${pct}%</div><div class="scl">Grade ${grade}</div></div>
+    <div style="font-size:.87rem;color:#708090;max-width:280px;text-align:center;margin:.5rem 0;">${msg}</div>
+    <div style="font-size:.82rem;color:#506070;margin-bottom:.8rem;">${cor} correct out of ${tot} questions</div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;">
+      <button class="bq" onclick="initQuiz()">🔄 Try Again</button>
+      <button class="bq" onclick="showS('mainMenu')">🏠 Menu</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  REFLECTION
+// ═══════════════════════════════════════════════════════════════
+function selEmo(el,e){document.querySelectorAll('.eb').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');selEmoStr=e;snd('click');}
+function subRefl(){
+  const r3=document.getElementById('rfl3').value.trim();
+  const r2=document.getElementById('rfl2').value.trim();
+  const r1=document.getElementById('rfl1').value.trim();
+  if(!r3&&!r2&&!r1){alert('Please fill in at least one reflection field.');return;}
+  AS.reflDone=true;AS.reflection={three:r3,two:r2,one:r1,emoji:selEmoStr,date:new Date().toLocaleDateString()};
+  saveAS();updSbar();
+  document.getElementById('rflTxt').textContent=`${selEmoStr} You feel: ${selEmoStr}\n📝 Saved on ${AS.reflection.date}\n\nThank you for reflecting on your Analytical Exposition learning journey! Keep growing! 🌱`;
+  document.getElementById('rflResult').style.display='block';
+  document.getElementById('rflResult').scrollIntoView({behavior:'smooth'});
+  snd('ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CLOSING & CERTIFICATE
+// ═══════════════════════════════════════════════════════════════
+function buildCert(){
+  const n=AS.playerName||'Student';
+  document.getElementById('certN').textContent=n;
+  const sc=AS.quizScore||0;
+  document.getElementById('certSc').textContent=`Quiz Score: ${sc}/100${sc>0?' ('+( sc>=90?'A':sc>=75?'B':sc>=60?'C':'D')+')':''}`;
+}
+function buildCertCanvas(){
+  const canvas=document.createElement('canvas');
+  canvas.width=900;canvas.height=620;
+  const ctx=canvas.getContext('2d');
+
+  // Background gradient
+  const bg=ctx.createLinearGradient(0,0,900,620);
+  bg.addColorStop(0,'#0b1a3a');bg.addColorStop(1,'#060d20');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,900,620);
+
+  // Decorative border layers
+  ctx.strokeStyle='#ffd700';ctx.lineWidth=8;
+  ctx.strokeRect(12,12,876,596);
+  ctx.strokeStyle='rgba(255,215,0,.35)';ctx.lineWidth=3;
+  ctx.strokeRect(24,24,852,572);
+  ctx.strokeStyle='rgba(255,215,0,.12)';ctx.lineWidth=1;
+  ctx.strokeRect(34,34,832,552);
+
+  // Corner ornaments
+  [[30,30],[870,30],[30,590],[870,590]].forEach(([x,y])=>{
+    ctx.fillStyle='#ffd700';
+    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();
+  });
+
+  // Top decorative line
+  const deco=ctx.createLinearGradient(0,0,900,0);
+  deco.addColorStop(0,'transparent');deco.addColorStop(.3,'#ffd700');
+  deco.addColorStop(.7,'#ffd700');deco.addColorStop(1,'transparent');
+  ctx.strokeStyle=deco;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(80,80);ctx.lineTo(820,80);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(80,540);ctx.lineTo(820,540);ctx.stroke();
+
+  // Header
+  ctx.fillStyle='#90a8c0';
+  ctx.font='bold 16px Arial,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('MEDIA PEMBELAJARAN INTERAKTIF — EXPO QUEST',450,58);
+
+  // Title
+  ctx.fillStyle='#ffd700';
+  ctx.font='bold 28px Arial,sans-serif';
+  ctx.fillText('CERTIFICATE OF COMPLETION',450,115);
+
+  // Subtitle line
+  ctx.fillStyle='rgba(255,215,0,.4)';
+  ctx.fillRect(200,125,500,2);
+
+  // Body text
+  ctx.fillStyle='#b0c8e0';
+  ctx.font='15px Arial,sans-serif';
+  ctx.fillText('This is to certify that',450,165);
+
+  // Name — large gold
+  const name=AS.playerName||'Student';
+  ctx.fillStyle='#ffd700';
+  ctx.font='bold 52px Arial,sans-serif';
+  ctx.fillText(name,450,235);
+
+  // Underline name
+  const nw=ctx.measureText(name).width;
+  ctx.strokeStyle='rgba(255,215,0,.5)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(450-nw/2,245);ctx.lineTo(450+nw/2,245);ctx.stroke();
+
+  ctx.fillStyle='#b0c8e0';
+  ctx.font='15px Arial,sans-serif';
+  ctx.fillText('has successfully completed',450,280);
+
+  ctx.fillStyle='#d0e8ff';
+  ctx.font='bold 19px Arial,sans-serif';
+  ctx.fillText('Analytical Exposition Interactive Learning',450,315);
+
+  ctx.fillStyle='#708090';
+  ctx.font='14px Arial,sans-serif';
+  ctx.fillText('Grade XII · Bahasa Inggris Tingkat Lanjut · Fase F · Kurikulum Merdeka 2025',450,345);
+
+  // Score box
+  const score=AS.quizScore||0;
+  const scoreColor=score>=90?'#39ff14':score>=75?'#00fff7':score>=60?'#ffe600':'#ff6060';
+  ctx.fillStyle='rgba(0,0,0,.35)';
+  ctx.beginPath();
+  roundRect(ctx,300,365,300,80,12);
+  ctx.fill();
+  ctx.strokeStyle=scoreColor;ctx.lineWidth=2;
+  ctx.beginPath();roundRect(ctx,300,365,300,80,12);ctx.stroke();
+  ctx.fillStyle=scoreColor;
+  ctx.font='bold 38px Arial,sans-serif';
+  ctx.fillText(`${score}/100`,450,410);
+  ctx.fillStyle='#708090';
+  ctx.font='12px Arial,sans-serif';
+  ctx.fillText('QUIZ SCORE',450,440);
+
+  // Trophy emoji as text fallback
+  ctx.font='42px serif';
+  ctx.fillText('🏆',450,500);
+
+  // Footer
+  ctx.fillStyle='#506070';
+  ctx.font='11px Arial,sans-serif';
+  ctx.fillText('SK BSKAP No.046/H/KR/2025 · Keputusan Kepala BSKAP · Kurikulum Merdeka',450,552);
+  ctx.fillText(`Diterbitkan: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`,450,572);
+
+  return canvas;
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+let _certDataURL='';
+
+function dlCert(){
+  snd('ok');
+  const canvas=buildCertCanvas();
+  _certDataURL=canvas.toDataURL('image/png');
+
+  // Show preview modal
+  const modal=document.getElementById('certModal');
+  const img=document.getElementById('certPreviewImg');
+  img.src=_certDataURL;
+  modal.style.display='flex';
+
+  // Detect platform for instructions
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid=/Android/.test(navigator.userAgent);
+  const msgEl=document.getElementById('certSaveMsg');
+
+  if(isIOS){
+    msgEl.innerHTML='📱 <strong>iOS:</strong> Tap "Open Image" → press & hold the image → tap <em>Save to Photos</em>';
+  } else if(isAndroid){
+    msgEl.innerHTML='📱 <strong>Android:</strong> Tap "Open Image" → press & hold the image → tap <em>Download image</em> or <em>Save image</em>';
+    // Try direct download first on Android
+    tryDirectDownload(canvas);
+  } else {
+    msgEl.innerHTML='💻 <strong>Desktop:</strong> Right-click the image → <em>Save image as</em>, or use the button below.';
+    tryDirectDownload(canvas);
+  }
+}
+
+function tryDirectDownload(canvas){
+  try{
+    const lnk=document.createElement('a');
+    const name=(AS.playerName||'Student').replace(/\s+/g,'_');
+    lnk.download=`ExpoQuest_Certificate_${name}.png`;
+    lnk.href=canvas?canvas.toDataURL('image/png'):_certDataURL;
+    document.body.appendChild(lnk);
+    lnk.click();
+    setTimeout(()=>document.body.removeChild(lnk),500);
+    // Update message
+    const msgEl=document.getElementById('certSaveMsg');
+    if(msgEl) msgEl.innerHTML='✅ Download started! Check your Downloads folder.<br>If not working, tap "Open Image" to save manually.';
+  }catch(e){
+    console.warn('Direct download failed:',e);
+  }
+}
+
+function openCertNewTab(){
+  if(!_certDataURL) return;
+  // Method 1: window.open with data URL
+  const w=window.open();
+  if(w){
+    w.document.write(`<!DOCTYPE html><html><head><title>Certificate - ${AS.playerName||'Student'}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>body{margin:0;background:#060d20;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
+    img{max-width:100%;border-radius:8px;border:2px solid #ffd700;}
+    p{color:#80a0c0;font-size:.85rem;text-align:center;margin-top:.8rem;}</style>
+    </head><body>
+    <img src="${_certDataURL}" alt="Certificate">
+    <p>📱 Press and hold the image → Save / Download</p>
+    </body></html>`);
+    w.document.close();
+  } else {
+    // Fallback: navigate current tab
+    const win=window.open(_certDataURL,'_blank');
+    if(!win){
+      // Last resort: create blob URL
+      const arr=_certDataURL.split(',');
+      const mime=arr[0].match(/:(.*?);/)[1];
+      const bstr=atob(arr[1]);
+      let n=bstr.length;
+      const u8=new Uint8Array(n);
+      while(n--){u8[n]=bstr.charCodeAt(n);}
+      const blob=new Blob([u8],{type:mime});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download=`ExpoQuest_Certificate_${(AS.playerName||'Student').replace(/\s+/g,'_')}.png`;
+      a.target='_blank';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);document.body.removeChild(a);},1000);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+updSbar();
+if(AS.playerName)document.getElementById('mpn').textContent=AS.playerName;
+</script>
+</body>
+</html>
